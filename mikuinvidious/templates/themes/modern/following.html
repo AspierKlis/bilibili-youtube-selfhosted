@@ -1,0 +1,110 @@
+{% extends "themes/modern/base.html" %}
+{% block head %}
+    <title>我的关注 - MikuInvidious</title>
+    <meta name="referrer" content="never" />
+{% endblock %}
+{% block content %}
+    <div class="bewly-surface p-5 mb-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center text-primary">
+                    <i class="icon ion-ios-people text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-on-surface">全部关注{% if has_cred %} ({{ total }}){% endif %}</h1>
+                    <p class="text-xs text-on-surface-variant">默认按观看次数排序，看得最多的在最上面；可切换"最近关注"。点击卡片进入 UP 主空间。</p>
+                </div>
+            </div>
+            {% if has_cred and tagid is none %}
+                <div class="bewly-tabs-pill">
+                    <a href="/following?order=time"
+                       class="bewly-tab-btn {{ 'active' if order != 'attention' else '' }}">最近关注</a>
+                    <a href="/following?order=attention"
+                       class="bewly-tab-btn {{ 'active' if order == 'attention' else '' }}">最常访问</a>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if has_cred and tags %}
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-outline-variant/15">
+                <a href="/following?order={{ order }}"
+                   class="px-3 py-1 rounded-full text-xs font-medium transition-colors {{ 'bg-primary text-on-primary' if tagid is none else 'bg-surface-container text-on-surface-variant hover:text-on-surface' }}">
+                    全部关注
+                </a>
+                {% for t in tags %}
+                    <a href="/following?tagid={{ t['tagid'] }}"
+                       class="px-3 py-1 rounded-full text-xs font-medium transition-colors {{ 'bg-primary text-on-primary' if tagid == t['tagid'] else 'bg-surface-container text-on-surface-variant hover:text-on-surface' }}">
+                        {{ t['name'] }} ({{ t['count'] }})
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    {% if not has_cred %}
+        <div class="bewly-surface flex flex-col items-center justify-center py-20 text-center px-6">
+            <i class="icon ion-ios-lock text-6xl text-on-surface-variant/50 mb-4"></i>
+            <h3 class="text-xl font-bold text-on-surface-variant">{{ "B 站登录凭证已过期" if cred_expired else "尚未绑定 B 站账号" }}</h3>
+            <p class="text-on-surface-variant/70 mt-2 max-w-md mb-6">使用手机 B 站 App 扫一扫即可更新凭证，查看你的关注列表（首页仍保持无个人算法推荐）。</p>
+            <a href="/bili-login" class="md3-button md3-button-filled rounded-full! inline-flex items-center gap-2">
+                <i class="icon ion-ios-qr-scanner text-lg"></i> 立即扫码绑定 B 站
+            </a>
+        </div>
+    {% elif not users %}
+        <div class="bewly-surface flex flex-col items-center justify-center py-20">
+            <i class="icon ion-ios-people text-6xl text-on-surface-variant/50 mb-4"></i>
+            <h3 class="text-xl font-bold text-on-surface-variant">暂无关注的 UP 主</h3>
+        </div>
+    {% else %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {% for u in users %}
+                {% set vip = u.get('vip') or {} %}
+                {% set is_vip = vip.get('vipStatus') == 1 and vip.get('nickname_color') %}
+                <div class="bewly-surface p-4 flex items-center justify-between gap-4 hover:bg-surface-container/60 transition-colors">
+                    <a href="/space/{{ u['mid'] }}" class="flex items-center gap-3.5 min-w-0 grow group">
+                        <img src="{{ (u['face'] ~ '@112w_112h_1c.webp')|pic }}"
+                             alt="{{ u['uname'] }}"
+                             loading="lazy"
+                             decoding="async"
+                             class="w-14 h-14 rounded-full object-cover shrink-0 ring-1 ring-outline-variant/20" />
+                        <div class="min-w-0 grow space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-bold text-sm md:text-base truncate {{ 'text-primary' if is_vip else 'text-on-surface' }} group-hover:text-primary transition-colors">{{ u['uname'] }}</span>
+                                {% if u.get('special') == 1 %}
+                                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-primary/15 text-primary font-medium">特别关注</span>
+                                {% endif %}
+                                {% if u.get('official_verify', {}).get('type') in (0, 1) %}
+                                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-surface-container-high text-on-surface-variant">认证</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-xs text-on-surface-variant line-clamp-1">{{ u['sign'] or ('MID: ' ~ u['mid']) }}</p>
+                            {% if u.get('mtime') %}
+                                <div class="text-[11px] text-on-surface-variant/70">关注于 {{ u['mtime']|date }}</div>
+                            {% endif %}
+                        </div>
+                    </a>
+                    <a href="/space/{{ u['mid'] }}"
+                       class="md3-button md3-button-tonal h-8 px-3.5 text-xs shrink-0 rounded-full!">
+                        进入空间
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="mt-8 flex items-center justify-center gap-4">
+            {% set base_q = ('/following?tagid=' ~ tagid) if tagid is not none else ('/following?order=' ~ order) %}
+            {% if page > 1 %}
+                <a href="{{ base_q }}&i={{ page - 1 }}"
+                   class="md3-button md3-button-tonal rounded-full!">
+                    <i class="icon ion-ios-arrow-back"></i> {{ _("Previous page") }}
+                </a>
+            {% endif %}
+            {% if has_next %}
+                <a href="{{ base_q }}&i={{ page + 1 }}"
+                   class="md3-button md3-button-filled rounded-full!">
+                    {{ _("Next page") }} <i class="icon ion-ios-arrow-forward"></i>
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

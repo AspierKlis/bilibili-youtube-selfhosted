@@ -1,0 +1,117 @@
+name: mikuinvidious
+services:
+  app:
+    build: .
+    container_name: miku_app
+    restart: always
+    environment:
+      - SITE_NAME=MikuInvidious
+      - SITE_URL=https://bilibili.example.com
+      - HTTP_PROXY=
+      - HTTPS_PROXY=
+      - REDIS_URL=redis://redis:6379
+      - SERVER_PORT=8080
+      - PYTHONUNBUFFERED=1
+      - MALLOC_ARENA_MAX=2
+      - PYTHONOPTIMIZE=1
+      - SITE_MODIFIED_SOURCE_CODE_URL=https://github.com/apicalshark/mikuinvidious
+      - USE_CRED=true
+      - TRUSTED_PROXIES=127.0.0.1/8,::1/128,172.30.0.0/24
+      # QUART_SECRET_KEY: when unset, an ephemeral key is generated in python/miku/core/app.py at startup.
+      # Recommend setting QUART_SECRET_KEY in production so sessions and CSRF tokens survive restarts.
+      - QUART_SECRET_KEY=changeme_quart_secret_key
+      - SITE_ACCESS_PASSWORD=changeme_access_password
+      # Nyaa Search functionality
+      - NYAA_BANGUMI=true
+      # Bilibili Credentials (Optional)
+      - SESSDATA=
+      - BILI_JCT=
+      - BUVID3=
+      - BUVID4=
+      - DEDEUSERID=
+      - OLLAMA_EMBED_URL=${OLLAMA_EMBED_URL:-http://ollama:11434}
+      - OLLAMA_EMBED_MODEL=qwen3-embedding:0.6b
+      - VW_RECO_URL=http://vw:8090
+    volumes:
+      - img_cache:/app/data/img_cache
+      - ./data:/app/data
+    depends_on:
+      - redis
+      - vw
+    networks:
+      - miku_net
+
+  vw:
+    build: ./vw_service
+    container_name: miku_vw
+    restart: always
+    environment:
+      - VW_MODEL_DIR=/data/vw_models
+    volumes:
+      - ./data/vw_models:/data/vw_models
+    networks:
+      - miku_net
+
+  caddy:
+    image: caddy:alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    container_name: miku_caddy
+    restart: always
+    labels:
+      icon: /icons/android-chrome-512x512-5bec38.png
+    ports:
+      - "8089:8000"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - ./static:/usr/share/caddy/static
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    networks:
+      - miku_net
+
+  redis:
+    image: redis:alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
+    container_name: miku_redis
+    restart: always
+    command: redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru --save ""
+    networks:
+      - miku_net
+
+networks:
+  miku_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  caddy_data:
+  caddy_config:
+  img_cache:
+
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  author: apicalshark
+  category: Media
+  description:
+    en_US: Privacy-focused, lightweight alternative frontend for Bilibili.
+    zh_CN: 轻量、无广告的 B 站第三方网页前端 (MikuInvidious)。
+  hostname: bilibili.example.com
+  icon: /icons/android-chrome-512x512-5bec38.png
+  id: mikuinvidious
+  index: /
+  is_uncontrolled: false
+  main: caddy
+  port_map: "443"
+  scheme: https
+  store_app_id: mikuinvidious
+  tagline:
+    en_US: Lightweight Bilibili frontend
+    zh_CN: 轻量无广告 B 站网页端
+  title:
+    en_us: Bilibili (MikuInvidious)
+    zh_cn: 哔哩哔哩
+  version: latest

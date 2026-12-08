@@ -1,0 +1,217 @@
+{% extends "themes/modern/base.html" %}
+{% block head %}
+    <title>消息中心 - MikuInvidious</title>
+    <meta name="referrer" content="never" />
+{% endblock %}
+{% block content %}
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                <i class="icon ion-ios-mail text-2xl"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-on-surface">消息中心</h1>
+                <p class="text-sm text-on-surface-variant">仅在进入此页面或发送回复时使用你的账号凭证，浏览视频仍完全匿名</p>
+            </div>
+        </div>
+    </div>
+
+    {% if not has_cred %}
+        <div class="flex flex-col items-center justify-center py-20 bg-surface-variant/10 rounded-2xl border-2 border-dashed border-surface-variant/30 text-center px-6">
+            <i class="icon ion-ios-lock text-6xl text-on-surface-variant/50 mb-4"></i>
+            <h3 class="text-xl font-bold text-on-surface-variant">{{ "B 站登录凭证已过期" if cred_expired else "尚未绑定 B 站账号" }}</h3>
+            <p class="text-on-surface-variant/70 mt-2 max-w-md mb-6">绑定 B 站账号后即可查看回复、点赞和私信，并直接在此回复。</p>
+            <a href="/bili-login" class="md3-button md3-button-filled rounded-full! inline-flex items-center gap-2">
+                <i class="icon ion-ios-qr-scanner text-lg"></i> 立即扫码绑定 B 站
+            </a>
+        </div>
+    {% else %}
+        <div class="flex flex-wrap gap-2 mb-6">
+            <a href="/messages?tab=reply"
+               class="md3-button rounded-full! {{ 'md3-button-filled' if tab == 'reply' else 'md3-button-tonal' }}">
+                回复我的{% if unread.get('reply') %} ({{ unread['reply'] }}){% endif %}
+            </a>
+            <a href="/messages?tab=like"
+               class="md3-button rounded-full! {{ 'md3-button-filled' if tab == 'like' else 'md3-button-tonal' }}">
+                收到的赞{% if unread.get('like') %} ({{ unread['like'] }}){% endif %}
+            </a>
+            <a href="/messages?tab=at"
+               class="md3-button rounded-full! {{ 'md3-button-filled' if tab == 'at' else 'md3-button-tonal' }}">
+                @我的{% if unread.get('at') %} ({{ unread['at'] }}){% endif %}
+            </a>
+            <a href="/messages?tab=dm"
+               class="md3-button rounded-full! {{ 'md3-button-filled' if tab == 'dm' else 'md3-button-tonal' }}">
+                私信{% if unread.get('dm') %} ({{ unread['dm'] }}){% endif %}
+            </a>
+        </div>
+
+        {% if tab == 'reply' %}
+            <div class="space-y-4">
+                {% if not items %}
+                    <p class="text-center text-on-surface-variant py-12">暂无回复消息</p>
+                {% else %}
+                    {% for it in items %}
+                        {% set u = it.get('user') or {} %}
+                        {% set detail = it.get('item') or {} %}
+                        <div class="msg-item-card bg-surface-container-low rounded-2xl p-5 space-y-3 shadow-xs">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex items-center gap-3">
+                                    <a href="/space/{{ u.get('mid', '') }}">
+                                        <img src="{{ (u.get('avatar') or '')|pic }}" alt="" class="w-10 h-10 rounded-full object-cover" />
+                                    </a>
+                                    <div>
+                                        <a href="/space/{{ u.get('mid', '') }}" class="font-bold text-sm text-on-surface hover:text-primary">{{ u.get('nickname', '未知用户') }}</a>
+                                        <div class="text-xs text-on-surface-variant">{{ it.get('reply_time')|date }} · 回复了你的评论</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    {% if detail.get('subject_id') and not detail.get('hide_reply_button') %}
+                                        <button type="button" class="msg-reply-toggle md3-button md3-button-tonal h-8 px-3 text-xs">回复</button>
+                                    {% endif %}
+                                    {% if detail.get('uri') %}
+                                        <a href="{{ detail['uri']|replace('https://www.bilibili.com/video/', '/video/') }}" class="text-xs text-primary hover:underline">查看原内容</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <p class="text-sm text-on-surface whitespace-pre-wrap">{{ detail.get('source_content') or '' }}</p>
+                            {% if detail.get('target_reply_content') %}
+                                <div class="text-xs text-on-surface-variant bg-surface-container rounded-xl px-3 py-2">
+                                    我的原评论：{{ detail.get('target_reply_content') }}
+                                </div>
+                            {% endif %}
+                            {% if detail.get('subject_id') %}
+                                <form class="msg-reply-form hidden space-y-2 pt-2"
+                                      data-oid="{{ detail.get('subject_id') }}"
+                                      data-type="{{ detail.get('business_id') or 1 }}"
+                                      data-root="{{ detail.get('root_id') or detail.get('source_id') or 0 }}"
+                                      data-parent="{{ detail.get('source_id') or 0 }}">
+                                    <textarea rows="2" placeholder="回复 @{{ u.get('nickname', '') }}：" class="w-full rounded-xl bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+                                    <div class="flex items-center justify-between">
+                                        <span class="msg-reply-status text-xs text-on-surface-variant"></span>
+                                        <button type="submit" class="md3-button md3-button-filled h-8 px-4 text-xs">发送回复</button>
+                                    </div>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+        {% elif tab == 'like' %}
+            <div class="space-y-4">
+                {% if not items %}
+                    <p class="text-center text-on-surface-variant py-12">暂无点赞消息</p>
+                {% else %}
+                    {% for it in items %}
+                        {% set users = it.get('users') or [] %}
+                        {% set detail = it.get('item') or {} %}
+                        <div class="msg-item-card bg-surface-container-low rounded-2xl p-5 space-y-2 shadow-xs">
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    {% for u in users[:3] %}
+                                        <a href="/space/{{ u.get('mid', '') }}" class="flex items-center gap-2">
+                                            <img src="{{ (u.get('avatar') or '')|pic }}" alt="" class="w-8 h-8 rounded-full object-cover" />
+                                            <span class="font-bold text-sm text-on-surface hover:text-primary">{{ u.get('nickname', '') }}</span>
+                                        </a>
+                                    {% endfor %}
+                                    <span class="text-xs text-on-surface-variant">
+                                        {% if users|length > 1 %}等 {{ it.get('counts', users|length) }} 人{% endif %}赞了你 · {{ it.get('like_time')|date }}
+                                    </span>
+                                </div>
+                                {% if detail.get('uri') %}
+                                    <a href="{{ detail['uri']|replace('https://www.bilibili.com/video/', '/video/') }}" class="text-xs text-primary hover:underline">查看</a>
+                                {% endif %}
+                            </div>
+                            {% if detail.get('title') %}
+                                <p class="text-sm text-on-surface-variant bg-surface-container rounded-xl px-3 py-2">{{ detail.get('title') }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+        {% elif tab == 'at' %}
+            <div class="space-y-4">
+                {% if not items %}
+                    <p class="text-center text-on-surface-variant py-12">暂无 @我的 消息</p>
+                {% else %}
+                    {% for it in items %}
+                        {% set u = it.get('user') or {} %}
+                        {% set detail = it.get('item') or {} %}
+                        <div class="bg-surface-container-low rounded-2xl p-5 space-y-2 shadow-xs">
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="{{ (u.get('avatar') or '')|pic }}" alt="" class="w-9 h-9 rounded-full object-cover" />
+                                    <div>
+                                        <a href="/space/{{ u.get('mid', '') }}" class="font-bold text-sm text-on-surface hover:text-primary">{{ u.get('nickname', '') }}</a>
+                                        <span class="text-xs text-on-surface-variant ml-2">{{ it.get('at_time')|date }}</span>
+                                    </div>
+                                </div>
+                                {% if detail.get('uri') %}
+                                    <a href="{{ detail['uri']|replace('https://www.bilibili.com/video/', '/video/') }}" class="text-xs text-primary hover:underline">查看</a>
+                                {% endif %}
+                            </div>
+                            <p class="text-sm text-on-surface">{{ detail.get('source_content') or detail.get('title') or '' }}</p>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+        {% elif tab == 'dm' %}
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-surface-container-low rounded-2xl p-3 space-y-1 max-h-[70vh] overflow-y-auto">
+                    {% if not sessions %}
+                        <p class="text-center text-on-surface-variant py-8 text-sm">暂无私信会话</p>
+                    {% else %}
+                        {% for s in sessions %}
+                            <a href="/messages?tab=dm&talker_id={{ s['talker_id'] }}"
+                               class="flex items-center gap-3 p-3 rounded-xl transition-colors {{ 'bg-primary/15' if s['talker_id'] == talker_id else 'hover:bg-surface-container-high' }}">
+                                <img src="{{ (s['face'] or '')|pic }}" alt="" class="w-10 h-10 rounded-full object-cover shrink-0" />
+                                <div class="min-w-0 grow">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-bold text-sm text-on-surface truncate">{{ s['name'] }}</span>
+                                        {% if s['unread_count'] > 0 %}
+                                            <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-primary text-on-primary">{{ s['unread_count'] }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <p class="text-xs text-on-surface-variant truncate">{{ s['last_text'] }}</p>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="md:col-span-2 bg-surface-container-low rounded-2xl p-4 flex flex-col h-[70vh]">
+                    {% if talker_id %}
+                        <div class="pb-3 mb-3 border-b border-outline-variant/20 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                {% if talker_info.get('face') %}
+                                    <img src="{{ talker_info['face']|pic }}" alt="" class="w-8 h-8 rounded-full object-cover" />
+                                {% endif %}
+                                <a href="/space/{{ talker_id }}" class="font-bold text-on-surface hover:text-primary">{{ talker_info.get('name', 'UID ' ~ talker_id) }}</a>
+                            </div>
+                        </div>
+                        <div id="dm-messages-list" class="grow overflow-y-auto space-y-3 pr-1">
+                            {% for m in dm_messages %}
+                                <div class="flex {{ 'justify-end' if m['is_self'] else 'justify-start' }}">
+                                    <div class="max-w-[75%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap break-words {{ 'bg-primary text-on-primary' if m['is_self'] else 'bg-surface-container text-on-surface' }}">
+                                        {{ m['text'] }}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <form id="dm-send-form" data-receiver-id="{{ talker_id }}" class="pt-3 mt-3 border-t border-outline-variant/20 flex flex-col gap-2">
+                            <textarea name="content" rows="2" placeholder="输入私信内容..." class="w-full rounded-xl bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+                            <div class="flex items-center justify-between">
+                                <span id="dm-send-status" class="text-xs text-on-surface-variant"></span>
+                                <button type="submit" class="md3-button md3-button-filled h-9 px-5 text-sm">发送私信</button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="flex items-center justify-center h-full text-on-surface-variant text-sm">请选择左侧会话查看聊天记录</div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    {% endif %}
+{% endblock %}

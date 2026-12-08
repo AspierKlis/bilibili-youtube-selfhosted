@@ -1,0 +1,113 @@
+{% extends "themes/modern/base.html" %}
+{% block head %}
+    <title>关键词屏蔽管理 - MikuInvidious</title>
+    <meta name="referrer" content="never" />
+{% endblock %}
+{% block content %}
+    <div class="max-w-3xl mx-auto">
+        <div class="mb-8 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                    <i class="icon ion-ios-funnel text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-on-surface">关键词屏蔽过滤</h1>
+                    <p class="text-sm text-on-surface-variant">标题、UP 主或评论内容包含以下关键词，将在首页、搜索、收藏夹及评论区自动隐藏（不区分大小写，搜索本身命中也会直接屏蔽）</p>
+                </div>
+            </div>
+            <form method="post" action="/filters" class="shrink-0">
+                <input type="hidden" name="action" value="merge_defaults" />
+                <button type="submit" class="md3-button md3-button-tonal rounded-full! text-sm">
+                    合并默认词库
+                </button>
+            </form>
+        </div>
+
+        <form method="post" action="/filters" class="mb-8 bg-surface-container-low rounded-2xl p-6 shadow-xs flex flex-col sm:flex-row gap-3">
+            <input type="hidden" name="action" value="add" />
+            <input type="text"
+                   name="keyword"
+                   required
+                   placeholder="输入讨厌的关键词（支持逗号分隔批量添加）"
+                   class="flex-1 px-4 py-3 rounded-xl bg-surface-container-high text-on-surface outline-none ring-1 ring-surface-variant/30 focus:ring-2 focus:ring-primary" />
+            <button type="submit" class="md3-button md3-button-filled rounded-xl! px-6 py-3 shrink-0">
+                添加屏蔽词
+            </button>
+        </form>
+
+        <div class="bg-surface-container-low rounded-2xl p-6 shadow-xs">
+            <h2 class="text-base font-bold text-on-surface mb-4">当前已屏蔽（{{ keywords|length }} 个）</h2>
+            {% if not keywords %}
+                <p class="text-sm text-on-surface-variant/70 py-6 text-center">暂无屏蔽关键词，在上方输入框添加即可生效。</p>
+            {% else %}
+                <div class="flex flex-wrap gap-2.5">
+                    {% for kw in keywords %}
+                        <form method="post" action="/filters" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-high text-on-surface text-sm">
+                            <input type="hidden" name="action" value="remove" />
+                            <input type="hidden" name="keyword" value="{{ kw }}" />
+                            <span>{{ kw }}</span>
+                            <button type="submit" title="删除" class="ml-1 text-on-surface-variant hover:text-red-500 font-bold leading-none">&times;</button>
+                        </form>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="mt-8 bg-surface-container-low rounded-2xl p-6 shadow-xs space-y-6">
+            <div class="flex items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base font-bold text-on-surface">本地推荐偏好与记忆管理</h2>
+                    <p class="text-xs text-on-surface-variant mt-0.5">以下记录均仅保存在你的 NAS 本地数据库中，不同步给 B 站；当前默认推荐贴合度：{{ {'explore': '自由探索', 'balanced': '轻度贴合', 'focused': '深度相关'}.get(intervention_level, '轻度贴合') }}</p>
+                </div>
+                <form method="post" action="/filters" class="shrink-0">
+                    <input type="hidden" name="action" value="reco_reset" />
+                    <button type="submit" class="md3-button md3-button-tonal rounded-full! text-xs h-8 px-3">
+                        重置推荐记忆
+                    </button>
+                </form>
+            </div>
+
+            <div>
+                <h3 class="text-sm font-semibold text-on-surface mb-2.5">近期有效观看参考（仅停留 > 15s 计入，可单独移出）</h3>
+                {% if not reco_watches %}
+                    <p class="text-xs text-on-surface-variant/70 py-2">暂无有效观看参考，观看视频超过 15 秒后会自动记录在这里。</p>
+                {% else %}
+                    <div class="space-y-1.5">
+                        {% for w in reco_watches %}
+                            <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-surface-container-high text-xs">
+                                <div class="min-w-0">
+                                    <a href="/video/{{ w['bvid'] }}" class="font-medium text-on-surface hover:text-primary truncate block">{{ w['title'] }}</a>
+                                    <span class="text-on-surface-variant/70">{{ w['author_name'] or '未知UP' }}{% if w['tname'] %} · {{ w['tname'] }}{% endif %} · 停留 {{ w['dwell_sec'] }}s</span>
+                                </div>
+                                <form method="post" action="/filters" class="shrink-0">
+                                    <input type="hidden" name="action" value="reco_mute_watch" />
+                                    <input type="hidden" name="bvid" value="{{ w['bvid'] }}" />
+                                    <button type="submit" class="text-on-surface-variant hover:text-red-500 px-2 py-1 rounded-lg">移出参考</button>
+                                </form>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div>
+                <h3 class="text-sm font-semibold text-on-surface mb-2.5">已屏蔽的 UP 主 / 已减少的主题（{{ reco_feedback|length }}）</h3>
+                {% if not reco_feedback %}
+                    <p class="text-xs text-on-surface-variant/70 py-2">暂无负反馈记录，可在首页卡片右上角「⋮」中操作。</p>
+                {% else %}
+                    <div class="flex flex-wrap gap-2">
+                        {% for fb in reco_feedback %}
+                            <form method="post" action="/filters" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface text-xs">
+                                <input type="hidden" name="action" value="reco_remove_fb" />
+                                <input type="hidden" name="fb_id" value="{{ fb['id'] }}" />
+                                <span class="opacity-70">{{ {'author': '屏蔽UP', 'tname': '减少主题', 'video': '不感兴趣'}.get(fb['target_type'], fb['target_type']) }}:</span>
+                                <span>{{ fb['target_label'] or fb['target_key'] }}</span>
+                                <button type="submit" title="恢复" class="ml-1 text-on-surface-variant hover:text-primary font-bold leading-none">&times;</button>
+                            </form>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

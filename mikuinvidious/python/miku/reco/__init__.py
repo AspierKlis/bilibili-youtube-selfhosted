@@ -1,0 +1,78 @@
+# Copyright (c) 2023-2026 MikuInvidious Team
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Local privacy-preserving recommendation package (Vowpal Wabbit SquareCB)."""
+
+from .events import process_watch_ping, train_ready_events, validate_watch_ping
+from .ranker import get_home_recommendations
+from .recall import (
+    ingest_watch_event,
+    replenish_once,
+    start_background_worker,
+    stop_background_worker,
+    wake_worker,
+)
+from .store import (
+    add_feedback,
+    authenticate_user,
+    change_password,
+    clear_user_data,
+    clear_user_watch_history,
+    create_user_fav_folder,
+    deal_user_fav_resource,
+    delete_user_account,
+    delete_user_watch_history_item,
+    get_author_watch_scores,
+    get_pref,
+    get_reco_stats,
+    get_user_by_id,
+    get_watch_resume,
+    is_user_following,
+    list_feedback,
+    list_recent_profile_watches,
+    list_user_fav_folders,
+    list_user_fav_items,
+    list_user_followings,
+    list_user_watch_history,
+    mark_bandit_visible,
+    mark_video_watched,
+    mute_watch_from_recsys,
+    record_bandit_feedback,
+    register_user,
+    remove_feedback,
+    reset_reco_memory,
+    set_pref,
+    toggle_user_following,
+    update_watch_ping,
+)
+from .vw_client import check_vw_health
+
+__all__ = [
+    "add_feedback",
+    "authenticate_user",
+    "check_vw_health",
+    "clear_user_watch_history",
+    "get_home_recommendations",
+    "get_pref",
+    "get_reco_stats",
+    "get_user_by_id",
+    "ingest_watch_event",
+    "list_feedback",
+    "list_recent_profile_watches",
+    "list_user_watch_history",
+    "mark_bandit_visible",
+    "mark_video_watched",
+    "process_watch_ping",
+    "train_ready_events",
+    "validate_watch_ping",
+    "mute_watch_from_recsys",
+    "record_bandit_feedback",
+    "register_user",
+    "remove_feedback",
+    "replenish_once",
+    "reset_reco_memory",
+    "set_pref",
+    "start_background_worker",
+    "stop_background_worker",
+    "update_watch_ping",
+    "wake_worker",
+]

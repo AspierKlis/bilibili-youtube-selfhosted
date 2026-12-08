@@ -1,0 +1,394 @@
+/* Modern Player Styles for MikuInvidious */
+
+media-controller {
+  /* Player chrome sticks to dark-mode styling in both page themes: the
+     player surface is always black. Player accents follow Material You. */
+  --media-primary-color: var(--player-primary, var(--theme-primary, #ff97b5));
+  --media-range-bar-color: var(--media-primary-color);
+  --media-range-track-active-background: var(--media-primary-color);
+  --media-range-thumb-background: var(--media-primary-color);
+  --media-button-icon-color: var(--media-primary-color);
+  --media-icon-color: var(--media-primary-color);
+  --media-loading-indicator-icon-color: var(--media-primary-color);
+  /* Pin the native icon box: the vendored `width: var(--media-button-icon-width)`
+     has no fallback, leaving icon sizing to an intrinsic-ratio path that
+     collapses in our stack. rem keeps it unit-clean (1.5rem = stock 24px). */
+  --media-button-icon-width: 1.5rem;
+  --media-button-icon-height: 1.5rem;
+  accent-color: var(--media-primary-color);
+  background: #000;
+}
+
+video#player {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #000;
+  accent-color: var(--media-primary-color, var(--player-primary, #ff97b5));
+}
+
+audio#player {
+  accent-color: var(--player-primary, var(--theme-primary, #ff97b5));
+}
+
+#autoplay-unlock-btn {
+  background-color: var(--player-primary, var(--md-sys-color-primary, #ff97b5)) !important;
+  color: var(--player-on-primary, var(--md-sys-color-on-primary, #000)) !important;
+}
+
+/* Danmaku Layer - ABSOLUTE PERSISTENCE */
+#danmaku-container {
+  z-index: 10;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  overflow: hidden;
+}
+
+/* Force container visibility even when controller hides other chrome */
+media-controller[media-user-inactive] #danmaku-container {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Style for DOM engine danmaku */
+.danmaku {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.danmaku-item {
+  font-weight: 400;
+  text-shadow:
+    -1px -1px #000,
+    -1px 1px #000,
+    1px -1px #000,
+    1px 1px #000;
+  white-space: pre;
+  user-select: none;
+  color: #fff;
+  pointer-events: none;
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.1;
+  font-size: 25px;
+}
+
+@media (max-width: 768px) {
+  .danmaku-item {
+    font-size: 18px;
+  }
+
+  /* Hide ±5s seek buttons on mobile to save control-bar space */
+  media-seek-backward-button,
+  media-seek-forward-button {
+    display: none !important;
+  }
+}
+
+/* Standardized Custom Buttons to match native Media Chrome appearance */
+.miku-control-btn {
+  appearance: none;
+  background-color: var(--media-control-background, rgba(20, 20, 30, 0.7));
+  border: none;
+  align-self: stretch;
+  padding: 0 0.625rem;
+  color: var(--media-button-icon-color);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s;
+}
+
+.miku-control-btn:hover {
+  background-color: var(--media-control-hover-background, rgba(50, 50, 70, 0.7));
+}
+
+.miku-control-btn i {
+  font-size: 22px;
+}
+
+/* Quality Menu Styles - SOLID BACKGROUND */
+#quality-menu {
+  background: #181818 !important;
+  border: 1px solid #333;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+}
+
+#quality-list button {
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  padding: 10px 15px;
+  color: rgba(255, 255, 255, 0.8);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#quality-list button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+#quality-list button.active {
+  background: var(--media-primary-color, var(--player-primary, #ff97b5)) !important;
+  color: var(--player-on-primary, #000) !important; /* on-primary color from dark mode */
+}
+
+/* Material You indeterminate circular progress, slotted as the
+   media-loading-indicator icon (its auto show/hide is preserved). */
+.miku-m3-spinner {
+  width: var(--miku-spinner-size, 48px);
+  height: var(--miku-spinner-size, 48px);
+  vertical-align: -0.125em;
+  animation: miku-m3-rotate 1.4s linear infinite;
+}
+.miku-m3-spinner circle {
+  fill: none;
+  /* --media-primary-color lives on media-controller scope; outside it
+     (comments, nyaa sidebar) fall back to player-primary or theme-primary so the arc is
+     never left with the SVG default stroke:none (= invisible). */
+  stroke: var(--media-primary-color, var(--player-primary, var(--theme-primary, #ff97b5)));
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 80px, 200px;
+  stroke-dashoffset: 0;
+  animation: miku-m3-dash 1.4s ease-in-out infinite;
+}
+@keyframes miku-m3-rotate {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes miku-m3-dash {
+  0% {
+    stroke-dasharray: 1px, 200px;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 100px, 200px;
+    stroke-dashoffset: -15px;
+  }
+  100% {
+    stroke-dasharray: 100px, 200px;
+    stroke-dashoffset: -125px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .miku-m3-spinner,
+  .miku-m3-spinner circle {
+    animation: none;
+  }
+}
+
+/* Sub-comment fold chevron (rotates when the thread is expanded). */
+.sub-comment-toggle .sub-toggle-chevron {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+.sub-comment-toggle[data-expanded="1"] .sub-toggle-chevron {
+  transform: rotate(180deg);
+}
+
+/* Fullscreen Specifics */
+media-controller:fullscreen #danmaku-container {
+  z-index: 10;
+}
+
+/* MD3-style transitions for the nested quality menu views.
+   Forward drill-in slides from the right, Back slides from the left
+   (MD3 emphasize easing). Honours reduced-motion. */
+#quality-list [data-menu-view][hidden] {
+  /* Beats Tailwind .flex (author origin wins over the UA [hidden] rule). */
+  display: none;
+}
+#quality-list [data-menu-view] {
+  /* The shell glides through widths narrower than the content mid-flight;
+     never rewrap rows during the transition — clip instead. */
+  overflow: hidden;
+}
+#quality-list [data-menu-view] button {
+  white-space: nowrap;
+}
+#quality-list [data-menu-view]:not([hidden]) {
+  animation: miku-menu-in 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+#quality-list [data-menu-view][data-menu-dir="back"]:not([hidden]) {
+  animation-name: miku-menu-in-back;
+}
+@keyframes miku-menu-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes miku-menu-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #quality-list [data-menu-view]:not([hidden]) {
+    animation: none;
+  }
+}
+
+/* Responsive video & recommendations layout (iPad 4:3 friendly) */
+.video-layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.video-main-col,
+.video-side-col {
+  min-width: 0;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.related-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.related-thumb {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) and (max-width: 1279px) {
+  .related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .related-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .video-layout-grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  .related-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .related-card {
+    flex-direction: row;
+    gap: 0.75rem;
+  }
+
+  .related-thumb {
+    width: 8.75rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .video-layout-grid {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+}
+
+/* iOS/iPadOS Custom Web Fullscreen (replaces native Apple AVPlayer fullscreen) */
+#player-wrapper.miku-web-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  background: #000 !important;
+  touch-action: none !important;
+  overscroll-behavior: none !important;
+}
+
+#player-wrapper.miku-web-fullscreen #miku-player,
+media-time-range {
+  touch-action: none !important;
+}
+
+@media (orientation: portrait) {
+  #player-wrapper.miku-web-fullscreen.miku-web-landscape {
+    inset: auto !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 100dvh !important;
+    height: 100vw !important;
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+  }
+}
+
+.miku-seek-hud {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 45;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+html.miku-lock-scroll,
+body.miku-lock-scroll {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}

@@ -1,0 +1,219 @@
+{% extends "themes/modern/base.html" %}
+{% from 'themes/modern/components/m3_components.html' import m3_card with context %}
+
+{% block head %}
+    <title>{{ _("Search") }} - MikuInvidious</title>
+    <meta name="referrer" content="never" />
+{% endblock %}
+
+{% block content %}
+    {% set grp = grouped|default({}) %}
+    {% set target_up = grp.get('target_creator') %}
+    {% set creator_videos = grp.get('creator_videos') or [] %}
+    {% set bangumi_list = grp.get('bangumi') or [] %}
+    {% set ft_list = grp.get('ft') or [] %}
+    {% set user_list = grp.get('users') or [] %}
+    {% set clip_videos = grp.get('clip_videos') or [] %}
+    {% set media_all = bangumi_list + ft_list %}
+    {% set has_grouped = target_up or creator_videos or media_all or user_list or clip_videos %}
+    {% set guide_qs = '?from=guide' if ('攻略' in (q or '') or '教程' in (q or '')) else '' %}
+
+    <div class="mb-6 space-y-4">
+        <!-- Search Type Tabs -->
+        <div class="flex flex-wrap gap-2 items-center">
+            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider text-on-surface-variant">{{ _("Search category:") }}</span>
+            <a href="/search?q={{ q }}&t=video"
+               class="md3-button rounded-full! {{ 'md3-button-filled' if request.args.get('t') == 'video' or not request.args.get('t') else 'md3-button-tonal' }}">{{ _("Videos") }}</a>
+            <a href="/search?q={{ q }}&t=live"
+               class="md3-button rounded-full! {{ 'md3-button-filled' if request.args.get('t') == 'live' else 'md3-button-tonal' }}">{{ _("Live") }}</a>
+            <a href="/search?q={{ q }}&t=article"
+               class="md3-button rounded-full! {{ 'md3-button-filled' if request.args.get('t') == 'article' else 'md3-button-tonal' }}">{{ _("Articles") }}</a>
+            <a href="/search?q={{ q }}&t=user"
+               class="md3-button rounded-full! {{ 'md3-button-filled' if request.args.get('t') == 'user' else 'md3-button-tonal' }}">{{ _("Creators") }}</a>
+        </div>
+        <!-- Sort Tabs -->
+        <div class="flex flex-wrap gap-2 items-center">
+            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider text-on-surface-variant">{{ _("Sort by:") }}</span>
+            {% set sort_opts = [('rank', _('Comprehensive')), ('click', _('Most clicks')), ('pubdate', _('Newest')), ('dm', _('Most danmaku')), ('stow', _('Most favorites')), ('scores', _('Most comments'))] %}
+            {% for key, label in sort_opts %}
+                <a href="/search?q={{ q }}&sort={{ key }}&t={{ request.args.get('t') or 'video' }}"
+                   class="md3-button rounded-full! {{ 'md3-button-filled' if sort == key or (not sort and key == 'rank') else 'md3-button-tonal' }}">
+                    {{ label }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if media_all %}
+        <section id="search-media-group" class="mb-8">
+            <h2 class="text-sm font-semibold text-on-surface-variant mb-3">番剧 / 影视正片</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for m in media_all %}
+                    <a href="{{ m['url'] }}"
+                       class="bewly-surface p-3 rounded-2xl flex gap-3.5 hover:bg-surface-container-high transition-colors">
+                        <img src="{{ m['cover']|pic }}"
+                             alt=""
+                             loading="lazy"
+                             class="w-20 h-28 rounded-xl object-cover shrink-0 bg-surface-container-highest" />
+                        <div class="min-w-0 flex flex-col justify-between py-0.5">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary/15 text-primary">{{ m['kind'] }}</span>
+                                    {% if m['score'] %}<span class="text-xs font-bold text-primary">{{ m['score'] }} 分</span>{% endif %}
+                                </div>
+                                <h3 class="font-semibold text-sm text-on-surface line-clamp-2">{{ m['title'] }}</h3>
+                            </div>
+                            <div class="text-xs text-on-surface-variant truncate">
+                                {% if m['areas'] %}{{ m['areas'] }}{% endif %}
+                                {% if m['styles'] %} · {{ m['styles'] }}{% endif %}
+                                {% if m['index_show'] %} · {{ m['index_show'] }}{% endif %}
+                            </div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if target_up %}
+        <section id="search-target-creator" class="mb-8">
+            <div class="bewly-surface p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4 mb-4">
+                <a href="/space/{{ target_up['mid'] }}" class="flex items-center gap-4 min-w-0">
+                    <img src="{{ target_up['upic']|pic }}"
+                         alt=""
+                         class="w-14 h-14 rounded-full object-cover shrink-0 bg-surface-container-highest" />
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-bold text-base text-on-surface truncate">{{ target_up['uname'] }}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/15 text-primary">UP 主本人</span>
+                        </div>
+                        <div class="text-xs text-on-surface-variant mt-0.5">
+                            {{ target_up['fans']|intsep }} 粉丝 · {{ target_up['videos']|intsep }} 投稿
+                            {% if target_up['usign'] %} · {{ target_up['usign'][:60] }}{% endif %}
+                        </div>
+                    </div>
+                </a>
+                <a href="/space/{{ target_up['mid'] }}" class="md3-button md3-button-filled rounded-full! shrink-0">
+                    进入个人主页
+                </a>
+            </div>
+            {% if creator_videos %}
+                <h2 class="text-sm font-semibold text-on-surface-variant mb-3">UP 主最新投稿</h2>
+                <div id="search-creator-videos" class="bewly-grid">
+                    {% for v in creator_videos %}
+                        {{ m3_card(
+                            title=v['title'],
+                            url='/video/' ~ v['bvid']|string ~ guide_qs,
+                            pic=v['pic'],
+                            duration=v.get('duration', ''),
+                            author=v.get('author', ''),
+                            author_id=v.get('author_id', ''),
+                            views=v.get('views', 0),
+                            published=v.get('published', ''),
+                            bvid=v.get('bvid', '')
+                        ) }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {% set extra_users = [] %}
+    {% for u in user_list %}
+        {% if not target_up or u['mid'] != target_up['mid'] %}
+            {% set _ = extra_users.append(u) %}
+        {% endif %}
+    {% endfor %}
+    {% if extra_users %}
+        <section id="search-users-group" class="mb-8">
+            <h2 class="text-sm font-semibold text-on-surface-variant mb-3">相关 UP 主</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {% for u in extra_users %}
+                    <a href="/space/{{ u['mid'] }}"
+                       class="bewly-surface p-3 rounded-2xl flex items-center gap-3 hover:bg-surface-container-high transition-colors">
+                        <img src="{{ u['upic']|pic }}"
+                             alt=""
+                             loading="lazy"
+                             class="w-11 h-11 rounded-full object-cover shrink-0 bg-surface-container-highest" />
+                        <div class="min-w-0">
+                            <div class="font-semibold text-sm text-on-surface truncate">{{ u['uname'] }}</div>
+                            <div class="text-xs text-on-surface-variant truncate">{{ u['fans']|intsep }} 粉丝 · {{ u['videos']|intsep }} 投稿</div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Results -->
+    {% if sinfo["numResults"] == 0 and not rs and not has_grouped %}
+        <div class="flex flex-col items-center justify-center py-20 bg-surface-container-low rounded-3xl border border-outline-variant/30 text-center px-4">
+            <i class="icon ion-ios-search text-6xl text-on-surface-variant/40 mb-3"></i>
+            <h3 class="text-xl font-bold text-on-surface">{{ _("No results found") }}</h3>
+            <p class="text-sm text-on-surface-variant/80 mt-1">{{ _("Try another keyword?") }}</p>
+        </div>
+    {% else %}
+        {% if rs %}
+            {% if target_up or media_all or extra_users %}
+                <h2 class="text-sm font-semibold text-on-surface-variant mb-3">相关视频</h2>
+            {% endif %}
+            <div id="search-main-videos" class="bewly-grid">
+                {% for v in rs %}
+                    {% set is_live = v.get('room_id') is not none %}
+                    {{ m3_card(
+                        title=v['title'],
+                        url=('/live/' ~ v['room_id']|string) if is_live else ('/video/' ~ v['bvid']|string ~ guide_qs),
+                        pic=v['pic'],
+                        duration=(v['online']|intsep ~ ' ' ~ _("watching")) if is_live else v.get('duration', ''),
+                        author=(v.get("uname") or v.get('author', '')),
+                        author_id=(v.get('uid') or v.get('author_id', '')),
+                        views=(v.get('online') if is_live else v.get('views', 0)),
+                        published=v.get('published', ''),
+                        is_live=is_live,
+                        room_id=v.get('room_id', ''),
+                        bvid=v.get('bvid', '')
+                    ) }}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if clip_videos %}
+            <details id="search-clips-fold" class="mt-8 bewly-surface p-4 rounded-2xl">
+                <summary class="cursor-pointer font-semibold text-sm text-on-surface-variant select-none">
+                    相关切片 / 提及视频（{{ clip_videos|length }} 条，点击展开）
+                </summary>
+                <div class="bewly-grid mt-4">
+                    {% for v in clip_videos %}
+                        {{ m3_card(
+                            title=v['title'],
+                            url='/video/' ~ v['bvid']|string ~ guide_qs,
+                            pic=v['pic'],
+                            duration=v.get('duration', ''),
+                            author=v.get('author', ''),
+                            author_id=v.get('author_id', ''),
+                            views=v.get('views', 0),
+                            published=v.get('published', ''),
+                            bvid=v.get('bvid', '')
+                        ) }}
+                    {% endfor %}
+                </div>
+            </details>
+        {% endif %}
+
+        <!-- Pagination -->
+        <div class="mt-10 flex items-center justify-center gap-4">
+            {% if sinfo["page"] > 1 %}
+                <a href="/search?q={{ q }}&i={{ sinfo['page']-1 }}&sort={{ sort }}&t={{ request.args.get('t') }}"
+                   class="md3-button md3-button-tonal rounded-full!">
+                    <i class="icon ion-ios-arrow-back"></i> {{ _("Previous page") }}
+                </a>
+            {% endif %}
+            {% if sinfo["numPages"] > sinfo["page"] %}
+                <a href="/search?q={{ q }}&i={{ sinfo['page']+1 }}&sort={{ sort }}&t={{ request.args.get('t') }}"
+                   class="md3-button md3-button-filled rounded-full!">
+                    {{ _("Next page") }} <i class="icon ion-ios-arrow-forward"></i>
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

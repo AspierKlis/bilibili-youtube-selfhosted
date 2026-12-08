@@ -1,0 +1,70 @@
+<!-- Comments -->
+{% if not is_live %}
+    <div class="bewly-surface p-4 md:p-5 mb-6">
+        {% set active_mode = vcomments.get('mode', 3) %}
+        <div class="flex items-center justify-between gap-4 mb-4">
+            <h3 class="text-base font-bold text-on-surface flex items-center gap-2">
+                <i class="icon ion-ios-chatbubbles"></i>
+                {{ _("Comments") }} ({{ vcomments['page']['count'] }})
+            </h3>
+            <div class="bewly-tabs-pill"
+                 id="comments-sort-bar"
+                 data-vid="{{ vid }}"
+                 data-idx="{{ idx if idx is defined else 0 }}"
+                 data-comment-type="{{ comment_type|default(1) }}">
+                <button type="button"
+                        class="comment-sort-btn bewly-tab-btn {{ 'active' if active_mode != 2 else '' }}"
+                        data-sort="3">{{ _("Hot") }}</button>
+                <button type="button"
+                        class="comment-sort-btn bewly-tab-btn {{ 'active' if active_mode == 2 else '' }}"
+                        data-sort="2">{{ _("Newest") }}</button>
+            </div>
+        </div>
+        <form id="comment-add-form"
+              data-vid="{{ vid }}"
+              data-comment-type="{{ comment_type|default(1) }}"
+              class="mb-6 space-y-2.5">
+            <textarea name="message"
+                      rows="2"
+                      placeholder="发表评论（仅使用你的账号提交此评论，浏览与观看仍完全匿名）..."
+                      class="w-full px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none"
+                      style="background: var(--bew-fill-1); border: 1px solid var(--bew-border-color); border-radius: var(--bew-radius);"></textarea>
+            <div class="flex items-center justify-between gap-2">
+                <span class="comment-form-status text-xs text-on-surface-variant"></span>
+                <button type="submit" class="bewly-pill-btn bewly-pill-btn-primary">发布评论</button>
+            </div>
+        </form>
+        <div class="space-y-6" id="comments-list">
+            {% include "themes/modern/components/comment_items.html" %}
+            {% if not vcomments["replies"] and comments_closed %}
+                <p class="text-center text-on-surface-variant py-8">{{ _("Comments are closed by the uploader.") }}</p>
+            {% elif not vcomments["replies"] %}
+                <p class="text-center text-on-surface-variant py-8">{{ _("No comments yet or failed to load") }}</p>
+            {% endif %}
+        </div>
+        {% set has_more = not vcomments.get('is_end', True) and vcomments.get('next_offset') %}
+        <div id="comments-load-more-container"
+             class="flex flex-wrap items-center justify-center gap-3 pt-6 {{ '' if has_more else 'hidden' }}">
+            <button id="comments-load-more-btn"
+                    type="button"
+                    data-vid="{{ vid }}"
+                    data-idx="{{ idx if idx is defined else 0 }}"
+                    data-comment-type="{{ comment_type|default(1) }}"
+                    class="bewly-pill-btn">
+                <i class="icon ion-ios-arrow-down"></i>
+                <span>{{ _("Load more comments") }}</span>
+            </button>
+            <button id="comments-expand-all-btn"
+                    type="button"
+                    data-vid="{{ vid }}"
+                    data-idx="{{ idx if idx is defined else 0 }}"
+                    data-comment-type="{{ comment_type|default(1) }}"
+                    class="bewly-pill-btn bewly-pill-btn-primary">
+                <i class="icon ion-ios-arrow-dropdown"></i>
+                <span>全部展开</span>
+            </button>
+        </div>
+    </div>
+{% endif %}
+<!-- Recommendations (For Mobile Layout usually at bottom, but here we just return the block) -->
+<!-- We might need to inject this into the sidebar in the main template, but for now let's keep it simple -->

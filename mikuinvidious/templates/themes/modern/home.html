@@ -1,0 +1,136 @@
+{% extends "themes/modern/base.html" %}
+{% from 'themes/modern/components/m3_components.html' import m3_card with context %}
+
+{% block head %}
+    <title>{{ _("Search") }} - MikuInvidious</title>
+    <meta name="referrer" content="never" />
+{% endblock %}
+
+{% block content %}
+    <div class="bewly-home-header">
+        <div class="bewly-tabs-pill">
+            <a href="/?tab=rcmd"
+               class="bewly-tab-btn {{ 'active' if tab != 'popular' and tab != 'history' else '' }}">
+                <i class="icon ion-ios-compass"></i> 推荐
+            </a>
+            <a href="/?tab=popular"
+               class="bewly-tab-btn {{ 'active' if tab == 'popular' else '' }}">
+                <i class="icon ion-ios-flame"></i> 热门
+            </a>
+            <a href="/following" class="bewly-tab-btn">
+                <i class="icon ion-ios-people"></i> 关注
+            </a>
+            <a href="/favorites" class="bewly-tab-btn">
+                <i class="icon ion-ios-star"></i> 收藏
+            </a>
+            <a href="/history"
+               class="bewly-tab-btn {{ 'active' if tab == 'history' else '' }}">
+                <i class="icon ion-ios-time"></i> 历史
+            </a>
+            <a href="/bangumi" class="bewly-tab-btn">
+                <i class="icon ion-ios-film"></i> 番剧
+            </a>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+            {% if tab == 'history' %}
+                <span class="text-xs px-2.5 py-1 rounded-full bewly-surface text-on-surface-variant">仅保存在本地（不同步 B 站）</span>
+                {% if videos %}
+                    <form action="/history/clear" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                        <button type="submit" class="bewly-tab-btn bewly-surface cursor-pointer">
+                            <i class="icon ion-ios-trash"></i> 清空历史
+                        </button>
+                    </form>
+                {% endif %}
+            {% elif tab == 'popular' %}
+                {% if (pn or 1) > 1 %}
+                    <a href="/?tab=popular&pn={{ (pn or 1) - 1 }}"
+                       class="bewly-tab-btn bewly-surface">
+                        <i class="icon ion-ios-arrow-back"></i> 上一页
+                    </a>
+                {% endif %}
+                <a href="/?tab=popular&pn={{ (pn or 1) + 1 }}"
+                   class="bewly-tab-btn bewly-surface">
+                    下一页 <i class="icon ion-ios-arrow-forward"></i>
+                </a>
+            {% else %}
+                <div class="bewly-tabs-pill" title="调节首页长期兴趣与探索内容的比例">
+                    {% set cur_lvl = intervention_level or 'balanced' %}
+                    <button type="button"
+                            data-reco-level="explore"
+
+                            class="bewly-tab-btn cursor-pointer {{ 'active' if cur_lvl == 'explore' else '' }}">
+                        自由探索
+                    </button>
+                    <button type="button"
+                            data-reco-level="balanced"
+
+                            class="bewly-tab-btn cursor-pointer {{ 'active' if cur_lvl == 'balanced' else '' }}">
+                        轻度贴合
+                    </button>
+                    <button type="button"
+                            data-reco-level="focused"
+
+                            class="bewly-tab-btn cursor-pointer {{ 'active' if cur_lvl == 'focused' else '' }}">
+                        深度相关
+                    </button>
+                </div>
+            {% endif %}
+            {% if hidden_count %}
+                <span class="text-xs px-2.5 py-1 rounded-full bewly-surface text-on-surface-variant">已过滤 {{ hidden_count }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if not videos and message %}
+        <div class="bewly-surface p-12 text-center text-on-surface-variant">
+            <i class="icon ion-ios-time text-5xl opacity-50 mb-3 block"></i>
+            <p class="text-sm">{{ message }}</p>
+        </div>
+    {% endif %}
+
+    <div class="bewly-grid" id="home-video-grid">
+        {% for v in videos %}
+            {{ m3_card(
+                title=v['title'],
+                url=('/live/' ~ v['room_id']) if v['duration'] == 'LIVE' else ('/video/' ~ v['bvid']),
+                pic=v['pic'],
+                duration=v['duration'],
+                author=v['author'],
+                author_id=v['author_id'],
+                views=v['views'],
+                published=v['published'],
+                is_live=(v['duration'] == 'LIVE'),
+                room_id=v.get('room_id', ''),
+                bvid=v.get('bvid', ''),
+                tname=v.get('tname', ''),
+                reco_reason=v.get('reco_reason', ''),
+                reco_tip=v.get('reco_tip', ''),
+                reco_event_id=v.get('reco_event_id', 0),
+                show_history_delete=(tab == 'history')
+            ) }}
+        {% endfor %}
+    </div>
+    <script nonce="{{ csp_nonce }}">
+    (function(){
+      function applyColumns() {
+        try {
+          document.getElementById("home-video-grid").classList.toggle("two-columns", localStorage.getItem("mobileVideoColumns") === "2");
+        } catch {}
+      }
+      applyColumns();
+      window.addEventListener("pageshow", applyColumns);
+      var b=document.getElementById("close_home_intro");
+      var p=document.getElementById("home-intro-banner");
+      if(b&&p){
+        b.addEventListener("click",function(e){
+          e.preventDefault();
+          try{localStorage.setItem("hide_home_intro","1");}catch(err){}
+          document.documentElement.classList.add("hide-home-intro");
+          p.style.display="none";
+        });
+      }
+    })();
+    </script>
+{% endblock %}

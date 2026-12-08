@@ -1,0 +1,69 @@
+{% extends "themes/modern/base.html" %}
+{% block head %}
+    <title>{{ _("Search") }} - MikuInvidious</title>
+    <meta name="referrer" content="never" />
+{% endblock %}
+{% block content %}
+    <div class="mb-6 space-y-4">
+        <!-- Search Type Tabs -->
+        <div class="flex flex-wrap gap-2 items-center">
+            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider text-on-surface-variant">{{ _("Search category:") }}</span>
+            <a href="/search?q={{ q }}&t=video"
+               class="md3-button rounded-full! {{ 'md3-button-filled' if request.args.get('t') == 'video' or not request.args.get('t') else 'md3-button-tonal' }}">{{ _("Videos") }}</a>
+            <a href="/search?q={{ q }}&t=live"
+               class="md3-button rounded-full! {{ 'md3-button-filled' if request.args.get('t') == 'live' else 'md3-button-tonal' }}">{{ _("Live") }}</a>
+            <a href="/search?q={{ q }}&t=article"
+               class="md3-button rounded-full! {{ 'md3-button-filled' if request.args.get('t') == 'article' else 'md3-button-tonal' }}">{{ _("Articles") }}</a>
+            <a href="/search?q={{ q }}&t=user"
+               class="md3-button rounded-full! {{ 'md3-button-filled' if request.args.get('t') == 'user' else 'md3-button-tonal' }}">{{ _("Creators") }}</a>
+        </div>
+        <!-- Sort Tabs -->
+        <div class="flex flex-wrap gap-2 items-center">
+            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider text-on-surface-variant">{{ _("Sort by:") }}</span>
+            {% set sort_opts = [('fans', _('Most fans')), ('level', _('Highest level'))] %}
+            {% for key, label in sort_opts %}
+                <a href="/search?q={{ q }}&t=user&sort={{ key }}"
+                   class="md3-button rounded-full! {{ 'md3-button-filled' if sort == key or (not sort and key == 'fans') else 'md3-button-tonal' }}">
+                    {{ label }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% if sinfo["numResults"] == 0 %}
+        <div class="flex flex-col items-center justify-center py-20 bg-surface-variant/10 rounded-2xl border-2 border-dashed border-surface-variant/30">
+            <i class="icon ion-ios-people text-6xl text-on-surface-variant/50 mb-4"></i>
+            <h3 class="text-xl font-bold text-on-surface-variant">{{ _("No users found") }}</h3>
+            <p class="text-on-surface-variant/70 mt-2">{{ _("Try another keyword?") }}</p>
+        </div>
+    {% else %}
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            {% for u in rs %}
+                <a href="/space/{{ u['mid'] }}"
+                   class="group bg-surface dark:bg-surface-variant/20 rounded-2xl p-6 flex flex-col items-center hover:bg-surface-variant/30 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 ring-1 ring-surface-variant/10">
+                    <div class="relative w-20 h-20 mb-4">
+                        <img src="{{ u['upic']|pic }}"
+                             alt="{{ u['uname'] }}"
+                             class="w-full h-full rounded-full object-cover group-hover:opacity-90 transition-opacity" />
+                    </div>
+                    <span class="text-on-surface font-bold text-center line-clamp-1 group-hover:text-primary transition-colors">{{ u['uname'] }}</span>
+                    <span class="text-xs text-on-surface-variant mt-1">MID: {{ u['mid'] }}</span>
+                </a>
+            {% endfor %}
+        </div>
+        <!-- Pagination -->
+        <div class="mt-10 flex items-center justify-center gap-4">
+            {% if sinfo["page"] > 1 %}
+                <a href="/search?q={{ q }}&i={{ sinfo['page']-1 }}&t=user&sort={{ sort or 'fans' }}"
+                   class="md3-button md3-button-tonal rounded-full!">
+                    <i class="icon ion-ios-arrow-back"></i> {{ _("Previous page") }}
+                </a>
+            {% endif %}
+            {% if sinfo["numPages"] > sinfo["page"] %}
+                <a href="/search?q={{ q }}&i={{ sinfo['page']+1 }}&t=user&sort={{ sort or 'fans' }}"
+                   class="md3-button md3-button-filled rounded-full!">
+                    {{ _("Next page") }} <i class="icon ion-ios-arrow-forward"></i>
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

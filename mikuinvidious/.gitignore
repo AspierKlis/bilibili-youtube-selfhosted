@@ -1,0 +1,25 @@
+__pycache__/
+venv
+config.toml
+*~
+*.rdb
+.vscode
+.env
+node_modules/
+.ruff_cache
+*.old
+logs/caddy/access.log
+logs/
+
+ssl/
+wgcf/
+warp_data/
+wgcf_data/
+data/
+
+# Research repositories
+research_repo/
+doc/bili-research-docs/
+.understand-anything/
+study_space_*/
+docs/superpowers/

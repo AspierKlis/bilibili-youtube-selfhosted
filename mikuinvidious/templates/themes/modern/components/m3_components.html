@@ -1,0 +1,212 @@
+{# Material Design 3 (Material You) Reusable Component Primitives
+   AGPL-3.0 License #}
+
+{# --- M3 Button Macro --- #}
+{% macro m3_button(text, href='', variant='filled', icon='', id='', cls='', type='button', disabled=False, title='') %}
+    {% set variant_classes = {
+        "filled": "md3-button-filled bg-primary text-on-primary hover:shadow-md active:scale-95",
+        "tonal": "md3-button-tonal bg-secondary-container text-on-secondary-container hover:bg-secondary-container/90 active:scale-95",
+        "outlined": "md3-button-outlined border border-outline text-primary hover:bg-primary/8 active:scale-95",
+        "text": "md3-button-text text-primary hover:bg-primary/8 active:scale-95"
+    } %}
+    {% set base_class = 'md3-button inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full font-medium text-sm transition-all duration-200 select-none ' ~ variant_classes.get(variant, variant_classes['filled']) ~ ' ' ~ cls %}
+    {% if href %}
+        <a href="{{ href }}"
+           {% if id %}id="{{ id }}"{% endif %}
+           class="{{ base_class }}"
+           {% if title %}title="{{ title }}"{% endif %}>
+            {% if icon %}<i class="icon {{ icon }} text-lg"></i>{% endif %}
+            <span>{{ text }}</span>
+        </a>
+    {% else %}
+        <button type="{{ type }}"
+                {% if id %}id="{{ id }}"{% endif %}
+                class="{{ base_class }}"
+                {% if disabled %}disabled{% endif %}
+                {% if title %}title="{{ title }}"{% endif %}>
+            {% if icon %}<i class="icon {{ icon }} text-lg"></i>{% endif %}
+            <span>{{ text }}</span>
+        </button>
+    {% endif %}
+{% endmacro %}
+
+{# --- M3 Icon Button Macro --- #}
+{% macro m3_icon_button(icon, href='', title='', id='', cls='', popovertarget='', aria_label='') %}
+    {% set base_class = 'md3-icon-button w-10 h-10 md:w-11 md:h-11 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-on-surface-variant/10 active:scale-90 transition-all duration-200 ' ~ cls %}
+    {% if href %}
+        <a href="{{ href }}"
+           {% if id %}id="{{ id }}"{% endif %}
+           class="{{ base_class }}"
+           title="{{ title }}"
+           aria-label="{{ aria_label or title }}">
+            <i class="icon {{ icon }} text-xl"></i>
+        </a>
+    {% else %}
+        <button type="button"
+                {% if id %}id="{{ id }}"{% endif %}
+                class="{{ base_class }}"
+                title="{{ title }}"
+                aria-label="{{ aria_label or title }}"
+                {% if popovertarget %}popovertarget="{{ popovertarget }}"{% endif %}>
+            <i class="icon {{ icon }} text-xl"></i>
+        </button>
+    {% endif %}
+{% endmacro %}
+
+{# --- M3 Chip Macro (Read-only metrics or interactive trigger) --- #}
+{% macro m3_chip(label, icon='', href='', count='', is_interactive=False, cls='', id='', title='') %}
+    {% set base_class = 'inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium border border-outline-variant/40 bg-surface-container-low text-on-surface-variant transition-all duration-200 ' ~ ('hover:bg-surface-container hover:text-on-surface hover:shadow-xs active:scale-95 cursor-pointer ' if is_interactive else 'cursor-default ') ~ cls %}
+    {% if href and is_interactive %}
+        <a href="{{ href }}"
+           {% if id %}id="{{ id }}"{% endif %}
+           class="{{ base_class }}"
+           {% if title %}title="{{ title }}"{% endif %}>
+            {% if icon %}<i class="icon {{ icon }} text-sm"></i>{% endif %}
+            <span>{{ label }}</span>
+            {% if count %}<span class="text-on-surface-variant/70 ml-0.5">{{ count }}</span>{% endif %}
+        </a>
+    {% else %}
+        <div {% if id %}id="{{ id }}"{% endif %}
+             class="{{ base_class }}"
+             {% if title %}title="{{ title }}"{% endif %}>
+            {% if icon %}<i class="icon {{ icon }} text-sm"></i>{% endif %}
+            <span>{{ label }}</span>
+            {% if count %}<span class="text-on-surface-variant/70 ml-0.5">{{ count }}</span>{% endif %}
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{# --- BewlyBewly Style Video Card Macro --- #}
+{% macro m3_card(title, url, pic, duration='', author='', author_id='', views='', published='', is_live=False, room_id='', bvid='', cls='', tname='', reco_reason='', reco_tip='', reco_event_id=0, show_history_delete=False) %}
+    {% set target_url = ('/live/' ~ room_id) if is_live else (url if url else ('/video/' ~ bvid)) %}
+    <div class="bewly-card group flex flex-col {{ cls }}" {% if bvid %}data-card-bvid="{{ bvid }}"{% endif %} {% if reco_event_id %}data-reco-event-id="{{ reco_event_id }}"{% endif %}>
+        <a href="{{ target_url }}"
+           aria-label="{{ title }}"
+           class="bewly-card-cover block">
+            <img loading="lazy"
+                 decoding="async"
+                 src="{{ (pic ~ '@672w_378h_1c_!web-home-common-cover' if is_live else pic ~ '@672w_378h_1c')|pic }}"
+                 alt="" />
+            {% if is_live %}
+                <span class="bewly-card-duration bg-red-600/90!">LIVE</span>
+            {% elif duration %}
+                <span class="bewly-card-duration">{{ duration }}</span>
+            {% endif %}
+            {% if bvid and not is_live %}
+                <button type="button"
+                        title="快速打开抽屉播放"
+                        data-drawer-url="/video/{{ bvid }}?drawer=1"
+                        class="bewly-card-quick-fav bewly-drawer-trigger">
+                    <i class="icon ion-ios-browsers text-sm"></i>
+                </button>
+                {% if show_history_delete %}
+                    <button type="button"
+                            title="从观看历史中删除"
+                            data-bvid="{{ bvid }}"
+                            class="history-del-btn bewly-card-quick-fav right-12!">
+                        <i class="icon ion-ios-trash text-sm"></i>
+                    </button>
+                {% endif %}
+            {% endif %}
+        </a>
+        <div class="mt-3 flex flex-col relative">
+            <div class="flex items-start justify-between gap-1.5 mb-1.5">
+                <a href="{{ target_url }}" class="block grow min-w-0">
+                    <h3 dir="auto"
+                        class="font-semibold text-[15px] text-on-surface line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                        {{ title }}
+                    </h3>
+                </a>
+                {% if reco_reason and bvid and not is_live %}
+                    <div class="bewly-card-fb-wrap shrink-0 relative">
+                        <button type="button"
+                                title="调整推荐偏好"
+                                class="bewly-card-fb-btn"
+                                aria-label="推荐反馈">
+                            <i class="icon ion-md-more"></i>
+                        </button>
+                        <div class="bewly-card-fb-menu hidden"
+                             data-bvid="{{ bvid }}"
+                             data-event-id="{{ reco_event_id or 0 }}"
+                             data-title="{{ title }}"
+                             data-author="{{ author }}"
+                             data-author-id="{{ author_id }}"
+                             data-tname="{{ tname }}">
+                            <button type="button" class="bewly-card-fb-item" data-fb-action="watched">
+                                <i class="icon ion-ios-checkmark-circle-outline"></i> 已看完
+                            </button>
+                            <button type="button" class="bewly-card-fb-item" data-fb-action="dislike">
+                                <i class="icon ion-ios-eye-off"></i> 不感兴趣
+                            </button>
+                            {% if tname %}
+                                <button type="button" class="bewly-card-fb-item" data-fb-action="reduce">
+                                    <i class="icon ion-ios-remove-circle-outline"></i> 减少「{{ tname }}」
+                                </button>
+                            {% endif %}
+                            {% if author_id %}
+                                <button type="button" class="bewly-card-fb-item" data-fb-action="block">
+                                    <i class="icon ion-ios-close-circle-outline"></i> 屏蔽该 UP 主
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            {% if author %}
+                <a href="{{ '/space/' ~ author_id if author_id else '#' }}"
+                   class="block w-full text-left text-xs text-on-surface-variant hover:text-primary truncate mb-1 transition-colors">
+                    {{ author }}
+                </a>
+            {% endif %}
+            <div class="flex flex-col items-start gap-0.5 text-left text-xs text-on-surface-variant/80">
+                {% if views or published %}
+                    <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-left">
+                        {% if views %}
+                            <span>{{ views|intsep }} {{ _("watching") if is_live else _("views") }}</span>
+                        {% endif %}
+                        {% if views and published %}
+                            <span aria-hidden="true">·</span>
+                        {% endif %}
+                        {% if published %}
+                            <span>{{ published|date }}</span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+                {% if reco_reason %}
+                    <span class="bewly-reco-tag"
+                          {% if reco_tip %}title="{{ reco_tip }}"{% endif %}>{{ reco_reason }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endmacro %}
+
+{# --- M3 Popover Macro (Native HTML Popover API) --- #}
+{% macro m3_popover(id, trigger_id='', cls='') %}
+    <div id="{{ id }}"
+         popover="auto"
+         class="m3-popover bg-surface-container-high text-on-surface rounded-2xl shadow-2xl border border-outline-variant/20 p-2 min-w-[180px] backdrop-blur-md transition-all duration-200 {{ cls }}">
+        {{ caller() }}
+    </div>
+{% endmacro %}
+
+{# --- M3 Search Bar Macro --- #}
+{% macro m3_search_bar(q='', placeholder='') %}
+    <form class="w-full" action="/search" method="get">
+        <div class="relative group flex items-center">
+            <span class="absolute left-3.5 flex items-center text-on-surface-variant group-focus-within:text-primary transition-colors pointer-events-none">
+                <i class="icon ion-ios-search text-lg"></i>
+            </span>
+            <input type="search"
+                   id="searchbox"
+                   name="q"
+                   autocomplete="off"
+                   autocorrect="off"
+                   autocapitalize="none"
+                   spellcheck="false"
+                   placeholder="{{ placeholder or _('Search for something?') }}"
+                   value="{{ q }}"
+                   class="w-full pl-10 pr-4 py-2.5 rounded-full bg-surface-container text-on-surface text-sm placeholder-on-surface-variant/70 focus:bg-surface-container-high focus:outline-hidden focus:ring-2 focus:ring-primary/40 transition-all shadow-xs border-none appearance-none" />
+        </div>
+    </form>
+{% endmacro %}

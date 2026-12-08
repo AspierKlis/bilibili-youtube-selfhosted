@@ -1,0 +1,106 @@
+{% extends "themes/modern/base.html" %}
+{% block head %}
+    <title>扫码绑定 B 站 - MikuInvidious</title>
+    <meta name="referrer" content="never" />
+{% endblock %}
+{% block content %}
+    <div class="max-w-md mx-auto my-8 bg-surface-container-low rounded-3xl p-8 shadow-lg ring-1 ring-surface-variant/20 text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-4">
+            <i class="icon ion-ios-qr-scanner text-3xl"></i>
+        </div>
+        <h1 class="text-2xl font-bold text-on-surface">扫码绑定 B 站账号</h1>
+        <p class="text-sm text-on-surface-variant mt-1 mb-6">仅用于查看「我的关注」和「我的收藏」，首页仍保持无个人算法推荐</p>
+
+        <div id="qr-box" class="mx-auto w-56 h-56 bg-white rounded-2xl p-3 flex items-center justify-center shadow-inner mb-4">
+            <span class="text-sm text-gray-500">正在生成二维码...</span>
+        </div>
+
+        <p id="qr-status" class="text-sm font-medium text-on-surface-variant mb-6">请使用手机哔哩哔哩 App 扫描二维码</p>
+
+        <button id="qr-refresh" type="button" class="md3-button md3-button-tonal rounded-full! px-6 mb-8">
+            刷新二维码
+        </button>
+
+        <div class="border-t border-surface-variant/30 pt-6 text-left">
+            <h2 class="text-base font-bold text-on-surface mb-2">不想装 B 站 App？用网页短信登录后粘贴 Cookie</h2>
+            <p class="text-xs text-on-surface-variant mb-3 leading-relaxed">
+                在电脑浏览器打开 <code class="px-1 py-0.5 rounded bg-surface-container-high">passport.bilibili.com</code> 用短信验证码登录，按 F12 $\rightarrow$ Network $\rightarrow$ 复制请求头里的 <code class="px-1 py-0.5 rounded bg-surface-container-high">Cookie:</code> 整段（或仅 <code class="px-1 py-0.5 rounded bg-surface-container-high">SESSDATA</code>）粘贴到下方即可：
+            </p>
+            {% if msg %}
+                <div class="mb-3 px-3 py-2 rounded-xl text-xs font-medium {{ 'bg-green-500/10 text-green-500' if ok else 'bg-red-500/10 text-red-500' }}">
+                    {{ msg }}
+                </div>
+            {% endif %}
+            <form method="post" action="/bili-login" class="space-y-3">
+                <textarea name="cookie_text"
+                          rows="3"
+                          required
+                          placeholder="粘贴整段 Cookie（包含 SESSDATA=...; bili_jct=...; DedeUserID=...）"
+                          class="w-full px-3 py-2.5 rounded-xl bg-surface-container-high text-on-surface text-xs outline-none ring-1 ring-surface-variant/30 focus:ring-2 focus:ring-primary"></textarea>
+                <button type="submit" class="w-full md3-button md3-button-filled rounded-xl! py-2.5 text-sm font-semibold">
+                    保存 Cookie 并绑定
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/qrcode.min.js"></script>
+    <script nonce="{{ csp_nonce }}">
+    (function() {
+        let timer = null;
+        let currentKey = "";
+        const qrBox = document.getElementById("qr-box");
+        const statusEl = document.getElementById("qr-status");
+        const refreshBtn = document.getElementById("qr-refresh");
+
+        function renderQR(url) {
+            const qr = qrcode(0, "M");
+            qr.addData(url);
+            qr.make();
+            qrBox.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 0, scalable: true });
+            const svg = qrBox.querySelector("svg");
+            if (svg) {
+                svg.style.width = "100%";
+                svg.style.height = "100%";
+            }
+        }
+
+        async function poll() {
+            if (!currentKey) return;
+            try {
+                const res = await fetch("/api/bili-qr/poll?qrcode_key=" + encodeURIComponent(currentKey));
+                const data = await res.json();
+                if (data.code === 0) {
+                    clearInterval(timer);
+                    statusEl.textContent = "绑定成功！正在跳转到「我的关注」...";
+                    statusEl.className = "text-sm font-bold text-green-500 mb-6";
+                    setTimeout(() => { window.location.href = "/following"; }, 1000);
+                } else if (data.code === 86090) {
+                    statusEl.textContent = "已扫码，请在手机上点击「确认登录」";
+                } else if (data.code === 86038) {
+                    clearInterval(timer);
+                    statusEl.textContent = "二维码已失效，请点击刷新";
+                }
+            } catch (e) {}
+        }
+
+        async function initQR() {
+            if (timer) clearInterval(timer);
+            statusEl.textContent = "请使用手机哔哩哔哩 App 扫描二维码";
+            statusEl.className = "text-sm font-medium text-on-surface-variant mb-6";
+            const res = await fetch("/api/bili-qr/generate");
+            const data = await res.json();
+            if (data.url && data.qrcode_key) {
+                currentKey = data.qrcode_key;
+                renderQR(data.url);
+                timer = setInterval(poll, 2000);
+            } else {
+                qrBox.textContent = "生成失败，请重试";
+            }
+        }
+
+        refreshBtn.addEventListener("click", initQR);
+        initQR();
+    })();
+    </script>
+{% endblock %}

@@ -1,0 +1,63 @@
+# Python/Build artifacts
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.ruff_cache
+.pytest_cache
+.mypy_cache
+*.egg-info
+dist
+build
+
+# Sensitive config files and runtime data (secrets, caches, local overrides)
+data/
+config.toml
+config.toml.local
+Caddyfile
+Caddyfile*
+caddy.*
+compose.yml
+compose.override.yml
+
+# IDE/Editor
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Logs
+*.log
+logs/
+
+# Testing
+.coverage
+coverage/
+htmlcov/
+.tox
+
+# Project-specific (not needed at runtime)
+AGENTS.md
+GEMINI.md
+README.md
+LICENSE
+doc/
+tools/
+tests/
+
+# Node build-time only (tailwind build + static vendoring; static/ is committed)
+node_modules/
+package.json
+package-lock.json
+.prettierrc
+.prettierignore

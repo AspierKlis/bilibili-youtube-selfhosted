@@ -1,0 +1,77 @@
+{% extends "themes/modern/base.html" %}
+{% from 'themes/modern/components/m3_components.html' import m3_card with context %}
+{% block head %}
+    <title>我的收藏 - MikuInvidious</title>
+    <meta name="referrer" content="never" />
+{% endblock %}
+{% block content %}
+    <div class="mb-6 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                <i class="icon ion-ios-star text-2xl"></i>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-bold text-on-surface">我的收藏夹</h1>
+        </div>
+    </div>
+
+    {% if not has_cred %}
+        <div class="flex flex-col items-center justify-center py-20 bg-surface-variant/10 rounded-2xl border-2 border-dashed border-surface-variant/30 text-center px-6">
+            <i class="icon ion-ios-lock text-6xl text-on-surface-variant/50 mb-4"></i>
+            <h3 class="text-xl font-bold text-on-surface-variant">{{ "B 站登录凭证已过期" if cred_expired else "尚未绑定 B 站账号" }}</h3>
+            <p class="text-on-surface-variant/70 mt-2 max-w-md mb-6">使用手机 B 站 App 扫一扫即可更新凭证，查看你的全部收藏夹（首页仍保持无个人算法推荐）。</p>
+            <a href="/bili-login" class="md3-button md3-button-filled rounded-full! inline-flex items-center gap-2">
+                <i class="icon ion-ios-qr-scanner text-lg"></i> 立即扫码绑定 B 站
+            </a>
+        </div>
+    {% else %}
+        {% if folders %}
+            <div class="mb-8 flex flex-wrap gap-2 items-center">
+                {% for f in folders %}
+                    <a href="/favorites?media_id={{ f['id'] }}"
+                       class="md3-button rounded-full! {{ 'md3-button-filled' if f['id']|int == current_id|int else 'md3-button-tonal' }}">
+                        {{ f['title'] }} ({{ f['media_count'] }})
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if not videos %}
+            <div class="flex flex-col items-center justify-center py-20 bg-surface-variant/10 rounded-2xl border-2 border-dashed border-surface-variant/30">
+                <i class="icon ion-ios-star-outline text-6xl text-on-surface-variant/50 mb-4"></i>
+                <h3 class="text-xl font-bold text-on-surface-variant">该收藏夹暂无可用视频</h3>
+            </div>
+        {% else %}
+            <div class="bewly-grid">
+                {% for v in videos %}
+                    {{ m3_card(
+                        title=v['title'],
+                        url='/video/' ~ v['bvid'],
+                        pic=v['pic'],
+                        duration=v['duration'],
+                        author=v['author'],
+                        author_id=v['author_id'],
+                        views=v['views'],
+                        published=v['published'],
+                        is_live=False,
+                        bvid=v['bvid']
+                    ) }}
+                {% endfor %}
+            </div>
+
+            <div class="mt-10 flex items-center justify-center gap-4">
+                {% if page > 1 %}
+                    <a href="/favorites?media_id={{ current_id }}&i={{ page - 1 }}"
+                       class="md3-button md3-button-tonal rounded-full!">
+                        <i class="icon ion-ios-arrow-back"></i> {{ _("Previous page") }}
+                    </a>
+                {% endif %}
+                {% if has_more %}
+                    <a href="/favorites?media_id={{ current_id }}&i={{ page + 1 }}"
+                       class="md3-button md3-button-filled rounded-full!">
+                        {{ _("Next page") }} <i class="icon ion-ios-arrow-forward"></i>
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endif %}
+{% endblock %}

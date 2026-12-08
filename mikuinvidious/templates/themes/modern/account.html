@@ -1,0 +1,79 @@
+{% extends "themes/modern/base.html" %}
+{% block head %}
+    <title>我的账号 - MikuInvidious</title>
+    <meta name="referrer" content="never" />
+{% endblock %}
+{% block content %}
+    <div class="max-w-xl mx-auto space-y-5">
+        <div class="bewly-surface p-6">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                    <i class="icon ion-ios-person text-3xl"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-xl font-bold text-on-surface truncate">{{ account.display_name or account.username }}</h1>
+                    <p class="text-xs text-on-surface-variant mt-0.5">用户名：{{ account.username }}</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mt-5 text-center">
+                <div class="rounded-xl p-3" style="background: var(--bew-fill-1);">
+                    <div class="text-lg font-bold text-on-surface">{{ stats.effective_watches }}</div>
+                    <div class="text-[11px] text-on-surface-variant">有效观看</div>
+                </div>
+                <div class="rounded-xl p-3" style="background: var(--bew-fill-1);">
+                    <div class="text-lg font-bold text-on-surface">{{ stats.impressions_count }}</div>
+                    <div class="text-[11px] text-on-surface-variant">已推荐过</div>
+                </div>
+                <div class="rounded-xl p-3" style="background: var(--bew-fill-1);">
+                    <div class="text-lg font-bold text-on-surface">{{ stats.feedback_count }}</div>
+                    <div class="text-[11px] text-on-surface-variant">屏蔽/减少</div>
+                </div>
+            </div>
+            <p class="text-xs text-on-surface-variant/70 mt-4">观看历史与推荐记忆仅保存在 NAS 本地，各账号互相隔离，不同步给 B 站。</p>
+        </div>
+
+        {% if message %}
+            <div class="px-4 py-3 rounded-xl bg-primary/10 text-primary text-sm text-center font-medium">{{ message }}</div>
+        {% endif %}
+        {% if error %}
+            <div class="px-4 py-3 rounded-xl bg-red-500/10 text-red-500 text-sm text-center font-medium">{{ error }}</div>
+        {% endif %}
+
+        <div class="bewly-surface p-6">
+            <h2 class="text-base font-bold text-on-surface mb-3">修改密码</h2>
+            <form method="post" action="/account/password" class="space-y-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <input type="password" name="old_password" required autocomplete="current-password" placeholder="当前密码"
+                       class="w-full px-4 py-3 rounded-xl bg-surface-container-high text-on-surface outline-none ring-1 ring-surface-variant/30 focus:ring-2 focus:ring-primary" />
+                <input type="password" name="new_password" required autocomplete="new-password" placeholder="新密码"
+                       class="w-full px-4 py-3 rounded-xl bg-surface-container-high text-on-surface outline-none ring-1 ring-surface-variant/30 focus:ring-2 focus:ring-primary" />
+                <button type="submit" class="w-full md3-button md3-button-filled rounded-xl! py-3 font-semibold">保存新密码</button>
+            </form>
+        </div>
+
+        <div class="bewly-surface p-6 space-y-3">
+            <h2 class="text-base font-bold text-on-surface">账号操作</h2>
+            <form method="post" action="/account/logout">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button type="submit" class="w-full md3-button md3-button-tonal rounded-xl! py-3 font-semibold">退出登录</button>
+            </form>
+            <form method="post" action="/account/clear" onsubmit="return confirm('确定清除本账号的观看历史和推荐记忆吗？账号会保留。');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button type="submit" class="w-full md3-button md3-button-tonal rounded-xl! py-3 font-semibold">清除我的数据（保留账号）</button>
+            </form>
+        </div>
+
+        {% if account.id != 1 %}
+            <div class="bewly-surface p-6">
+                <h2 class="text-base font-bold text-red-500 mb-1">注销账号</h2>
+                <p class="text-xs text-on-surface-variant mb-3">将永久删除此账号及其全部观看历史、推荐记忆，无法恢复。需输入密码确认。</p>
+                <form method="post" action="/account/delete" class="space-y-3" onsubmit="return confirm('确定永久注销此账号吗？此操作无法恢复。');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                    <input type="password" name="password" required autocomplete="current-password" placeholder="输入密码确认注销"
+                           class="w-full px-4 py-3 rounded-xl bg-surface-container-high text-on-surface outline-none ring-1 ring-surface-variant/30 focus:ring-2 focus:ring-red-500" />
+                    <button type="submit" class="w-full rounded-xl py-3 font-semibold text-white bg-red-500 hover:bg-red-600 transition-colors">永久注销账号</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

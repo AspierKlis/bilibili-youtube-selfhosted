@@ -1,0 +1,51 @@
+{
+  "name": "mikuinvidious",
+  "version": "1.0.0",
+  "description": "A free as in freedom frontend for Bilibili.",
+  "scripts": {
+    "build:css": "tailwindcss -i static/themes/modern/css/tailwind-input.css -o static/themes/modern/css/main.css --minify",
+    "build:i18n": "uv run pybabel extract -F babel.cfg -o locales/messages.pot python templates static/themes/modern/js && uv run python tools/pomerge.py && uv run python tools/po2json.py",
+    "check:i18n": "uv run python tools/pomerge.py --check && uv run python tools/po2json.py --check",
+    "sync:static": "npm update --ignore-scripts hls.js mpegts.js media-chrome hls-video-element opencc-js dashjs danmaku && node tools/sync-static.js",
+    "sync:static:maps": "node tools/sync-static.js --with-maps",
+    "postinstall": "node tools/sync-static.js",
+    "test": "PYTHONPATH=python uv run python -m unittest discover tests",
+    "check:compile": "uv run python -m compileall -f python tests tools",
+    "lint:python": "uv run ruff check python tests tools",
+    "format:python": "uv run ruff format python tests tools",
+    "lint:frontend": "prettier --check \"static/themes/modern/js/*.js\" \"static/themes/modern/css/*.css\" && uv run djlint templates --check",
+    "format:frontend": "prettier --write \"static/themes/modern/js/*.js\" \"static/themes/modern/css/*.css\" && uv run djlint templates --reformat",
+    "lint": "npm run lint:python && npm run lint:frontend",
+    "format": "npm run format:python && npm run format:frontend"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/apicalshark/mikuinvidious.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "AGPL-3.0-only",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/apicalshark/mikuinvidious/issues"
+  },
+  "homepage": "https://github.com/apicalshark/mikuinvidious#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/typography": "^0.5.20",
+    "prettier": "^3.10.1",
+    "tailwindcss": "^4.3.4"
+  },
+  "dependencies": {
+    "danmaku": "^2.0.10",
+    "dashjs": "^5.3.0",
+    "hls-video-element": "^1.5.12",
+    "hls.js": "^1.6.15",
+    "media-chrome": "^4.19.5",
+    "mpegts.js": "^1.8.2",
+    "opencc-js": "^1.4.2"
+  },
+  "overrides": {
+    "postcss-selector-parser": "7.1.6"
+  }
+}

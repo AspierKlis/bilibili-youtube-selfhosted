@@ -1,0 +1,212 @@
+name: invidious
+services:
+  invidious-db:
+    image: postgres:14-alpine
+    container_name: invidious-db
+    restart: unless-stopped
+    volumes:
+      - ./data/db:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=invidious
+      - POSTGRES_USER=kemal
+      - POSTGRES_PASSWORD=changeme_db_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kemal -d invidious"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  companion:
+    image: quay.io/invidious/invidious-companion:latest
+    container_name: invidious-companion
+    restart: unless-stopped
+    environment:
+      - SERVER_SECRET_KEY=changeme_companion_secret
+      - PROXY=${HTTP_PROXY:-}
+      - HTTP_PROXY=${HTTP_PROXY:-}
+      - HTTPS_PROXY=${HTTPS_PROXY:-}
+      - NO_PROXY=localhost,127.0.0.1,0.0.0.0,::1,[::1],::,[::],invidious
+      - no_proxy=localhost,127.0.0.1,0.0.0.0,::1,[::1],::,[::],invidious
+    volumes:
+      - companion-cache:/var/tmp/youtubei.js:rw
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+  invidious:
+    image: quay.io/invidious/invidious:latest
+    container_name: invidious-app
+    restart: unless-stopped
+    depends_on:
+      invidious-db:
+        condition: service_healthy
+      companion:
+        condition: service_started
+    environment:
+      - HTTP_PROXY=${HTTP_PROXY:-}
+      - HTTPS_PROXY=${HTTPS_PROXY:-}
+      - NO_PROXY=localhost,127.0.0.1,invidious-db,companion
+      - |
+        INVIDIOUS_CONFIG=
+        db:
+          dbname: invidious
+          user: kemal
+          password: changeme_db_password
+          host: invidious-db
+          port: 5432
+        check_tables: true
+        domain: youtube.example.com
+        https_only: true
+        external_port: 443
+        hmac_key: "changeme_hmac_key_32_hex_chars"
+        invidious_companion:
+          - private_url: "http://companion:8282/companion"
+        invidious_companion_key: "changeme_companion_secret"
+        # Optional HTTP proxy for Invidious:
+        # http_proxy:
+        #   type: http
+        #   host: 172.17.0.1
+        #   port: 9911
+        registration_enabled: true
+        login_enabled: true
+        captcha_enabled: false
+        popular_enabled: true
+        default_user_preferences:
+          local: true
+          quality: dash
+          region: TW
+          locale: zh-CN
+          video_loop: false
+          autoplay: false
+          dark_mode: dark
+
+  materialious:
+    image: wardpearce/materialious:latest
+    container_name: materialious
+    restart: unless-stopped
+    depends_on:
+      - invidious
+    environment:
+      - VITE_DEFAULT_INVIDIOUS_INSTANCE=https://youtube.example.com
+      - VITE_DEFAULT_COMPANION_INSTANCE=https://youtube.example.com/companion
+      - VITE_DEFAULT_SETTINGS={"region":"TW","proxyVideos":true}
+
+  stream-cache:
+    image: python:3.12-slim
+    container_name: invidious-stream-cache
+    restart: unless-stopped
+    command: ["python3", "/app/server.py"]
+    environment:
+      - LISTEN_PORT=8085
+      - PROXY_HOST=${PROXY_HOST:-}
+      - PROXY_PORT=${PROXY_PORT:-}
+      - CACHE_DIR=/cache
+      - MAX_CACHE_GB=19
+      - CHUNK_SIZE_MB=2
+      - WORKERS_PER_STREAM=8
+      - MAX_ACTIVE_STREAMS=4
+      - MAX_FULL_CACHE_GB=4
+    volumes:
+      - ./stream-cache/server.py:/app/server.py:ro
+      - ./data/stream_cache:/cache
+
+  vw:
+    build: ../mikuinvidious/vw_service
+    container_name: invidious-vw
+    restart: unless-stopped
+    environment:
+      - VW_MODEL_DIR=/data/vw_models
+    volumes:
+      - ./reco_data/vw_models:/data/vw_models
+
+  reco:
+    image: python:3.12-slim
+    container_name: invidious-reco
+    restart: unless-stopped
+    command: ["python3", "/app/server.py"]
+    environment:
+      - LISTEN_PORT=8086
+      - INVIDIOUS_URL=http://invidious:3000
+      - STREAM_CACHE_URL=http://stream-cache:8085
+      - VW_RECO_URL=http://vw:8090
+      - OLLAMA_URL=${OLLAMA_URL:-http://ollama:11434}
+      - OLLAMA_MODEL=qwen3-embedding:0.6b
+      - DATA_DIR=/data
+      - SITE_ACCESS_PASSWORD=changeme_access_password
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./reco:/app:ro
+      - ./reco_data:/data
+    depends_on:
+      - invidious
+      - stream-cache
+      - vw
+    networks:
+      - default
+
+  nginx:
+    image: nginx:mainline-alpine
+    container_name: invidious-nginx
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+      - "8092:8092"
+    volumes:
+      - ./config/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./config/sw.js:/etc/nginx/sw.js:ro
+      - ./config/zh_CN.js:/etc/nginx/zh_CN.js:ro
+      - ./config/node22_subs_manage.js:/etc/nginx/node22_subs_manage.js:ro
+      - ./config/node21_subs_feed.js:/etc/nginx/node21_subs_feed.js:ro
+      - ./config/node9_history.js:/etc/nginx/node9_history.js:ro
+      - ./config/yt-cloud-storage.js:/etc/nginx/yt-cloud-storage.js:ro
+      - ./config/yt-enhance.js:/etc/nginx/yt-enhance.js:ro
+      - ./config/yt-boot.js:/etc/nginx/yt-boot.js:ro
+      - ./config/yt-telemetry.js:/etc/nginx/yt-telemetry.js:ro
+      - ./config/yt-probe.sh:/etc/nginx/yt-probe.sh:ro
+      - ./config/player:/etc/nginx/yt-player:ro
+      - ./config/pwa:/etc/nginx/pwa:ro
+      - ./config/inter.ttf:/etc/nginx/inter.ttf:ro
+      - ./data/nginx_cache:/var/cache/nginx
+      - ./data/nginx_logs:/var/log/yt:rw
+    depends_on:
+      - invidious
+      - companion
+      - materialious
+      - stream-cache
+      - reco
+
+volumes:
+  companion-cache:
+
+networks:
+  default:
+
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  author: wardpearce / iv-org
+  category: Media
+  description:
+    en_US: Material Design 3 YouTube frontend (Materialious + Invidious) with local Ollama AI recommendations and 10GB stream cache.
+    zh_CN: 现代 Material Design 3 风格 YouTube 自建端（Materialious + Invidious + Ollama 智能推荐 + 10GB 视频流缓存）。
+  hostname: youtube.example.com
+  icon: /icons/icon-512-8a230b.png
+  id: invidious
+  index: /
+  is_uncontrolled: false
+  main: nginx
+  port_map: "309"
+  scheme: https
+  store_app_id: invidious
+  tagline:
+    en_US: Materialious + Invidious YouTube frontend
+    zh_CN: 现代风格 YouTube 自建网页端
+  title:
+    en_US: YouTube
+    en_us: YouTube
+    zh_CN: YouTube
+    zh_cn: YouTube
+  version: latest

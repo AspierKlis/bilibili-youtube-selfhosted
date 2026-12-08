@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="{{ csrf_token }}" />
+        <meta name="csp-nonce" content="{{ csp_nonce }}" />
+        <meta name="asset-version" content="{{ asset_version }}" />
+        <meta name="default-accent"
+              content="{{ default_accent|default('#a85383') }}" />
+        {% if user_accent %}<meta name="user-accent" content="{{ user_accent }}" />{% endif %}
+        <script nonce="{{ csp_nonce }}">try{if(location.search.indexOf("drawer=1")!==-1||window.self!==window.top){document.documentElement.classList.add("bewly-in-drawer");}var __lm=null;try{__lm=localStorage.getItem("miku_lite_mode");}catch(__e){}var __uaStr=navigator.userAgent||"";var __platStr=navigator.platform||"";var __isAnd=/Android/i.test(__uaStr)||(/Linux/i.test(__platStr+" "+__uaStr)&&(navigator.maxTouchPoints||0)>0);if(__lm==="1"||(__lm!=="0"&&__isAnd)){document.documentElement.classList.add("miku-android-lite");}var __scVal=null;try{__scVal=localStorage.getItem("miku_ui_scale");if(!__scVal){var __scm=document.cookie.match(/(?:^|;\s*)miku_ui_scale=([^;]+)/);if(__scm)__scVal=decodeURIComponent(__scm[1]);}}catch(__e){}var __scNum=parseFloat(__scVal);if(__scNum&&__scNum>=0.6&&__scNum<=1.4&&Math.abs(__scNum-1)>0.001){document.documentElement.style.zoom=String(__scNum);}var __hi=localStorage.getItem("hide_home_intro");if(__hi==="1"||__hi==='"1"'||__hi==="%221%22"){document.documentElement.classList.add("hide-home-intro");}var __m=localStorage.getItem("dark_mode");if(__m){try{__m=decodeURIComponent(__m);var __p=JSON.parse(__m);if(typeof __p==="string")__m=__p;}catch(__e){}if(__m.length>1&&__m.charAt(0)==='"')__m=__m.slice(1,-1);}else{__m=null;}if(__m==="auto_sun"){var __lat=39.9042,__lng=116.4074;try{var __cRaw=localStorage.getItem("miku_sun_coords");if(!__cRaw){var __cm=document.cookie.match(/(?:^|;\s*)miku_sun_coords=([^;]+)/);if(__cm)__cRaw=decodeURIComponent(__cm[1]);}if(__cRaw){var __cp=__cRaw.split(",");var __la=parseFloat(__cp[0]),__ln=parseFloat(__cp[1]);if(isFinite(__la)&&isFinite(__ln)&&__la>=-90&&__la<=90&&__ln>=-180&&__ln<=180){__lat=__la;__lng=__ln;}}}catch(__e){}var __now=new Date(),__doy=Math.floor((__now-new Date(__now.getFullYear(),0,0))/86400000),__rad=Math.PI/180,__B=(360/365)*(__doy-81)*__rad,__decl=23.44*__rad*Math.sin(__B),__eot=9.87*Math.sin(2*__B)-7.53*Math.cos(__B)-1.5*Math.sin(__B),__tc=4*(__lng-(-__now.getTimezoneOffset()/60)*15)+__eot,__cosH=(Math.cos(90.833*__rad)-Math.sin(__lat*__rad)*Math.sin(__decl))/(Math.cos(__lat*__rad)*Math.cos(__decl)),__cur=__now.getHours()*60+__now.getMinutes();if(__cosH>=1)__m="dark";else if(__cosH<=-1)__m="light";else{var __ha=Math.acos(__cosH)/__rad,__sr=Math.round(720-4*__ha-__tc),__ss=Math.round(720+4*__ha-__tc);__m=(__cur<__sr||__cur>=__ss)?"dark":"light";}}else if(__m!=="dark"&&__m!=="light"){__m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}if(__m==="dark")document.documentElement.classList.add("dark");var __s=null;try{var __sc=document.cookie.match(/(?:^|;\s*)m3_seed=([^;]+)/);if(__sc)__s=decodeURIComponent(__sc[1]);else __s=localStorage.getItem("m3_seed");}catch(__e){}var __ua={{ (user_accent or '') | tojson }};if(!__s&&__ua){__s=__ua;}var __da={{ (default_accent or '#a85383') | tojson }};if(!__s&&__da&&__da!=="#a85383"){__s=__da;}if(__s){var __pMap={sakura:"#a85383",bili_pink:"#fb7299",bili_blue:"#00aeec",miku:"#39c5bb",orange:"#ff7a00",lavender:"#795290",ocean:"#2563eb"};if(__pMap[__s])__s=__pMap[__s];document.documentElement.dataset.m3Seed=__s;var __isD=(__m==="dark");var __isSak=(__s==="#a85383"||__s==="sakura"||__s==="#ff97b5");var __p=__isSak?(__isD?"#ff97b5":"#a85383"):__s;var __playerP=__isSak?"#ff97b5":__s;document.documentElement.style.setProperty("--theme-primary",__p);document.documentElement.style.setProperty("--md-sys-color-primary",__p);document.documentElement.style.setProperty("--player-primary",__playerP);document.documentElement.style.setProperty("--media-primary-color",__playerP);}}catch(__e){}</script>
+        {% block head %}{% endblock %}
+        <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+        <link rel="icon"
+              type="image/png"
+              sizes="32x32"
+              href="/static/favicon-32x32.png" />
+        <link rel="icon"
+              type="image/png"
+              sizes="16x16"
+              href="/static/favicon-16x16.png" />
+        <link rel="apple-touch-icon"
+              sizes="180x180"
+              href="/static/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
+        <link rel="stylesheet"
+              href="/static/themes/modern/css/main.css?v={{ asset_version }}" />
+        <style>
+            /* Tailwind v4 puts preflight in @layer base and utilities in
+               @layer utilities. This theme layer sits between them, so plain
+               resets here (a, h1-h6) no longer silence utilities like
+               text-primary or text-3xl, while still beating the reset. */
+            @layer components {
+                :root {
+                    /* === [Theme Master Controls - Light Mode] === */
+                    --theme-primary: #a85383;
+                    /* Main brand color used for key interactive elements */
+                    --theme-contrast: -10%;
+                    /* Base contrast offset for surfaces */
+
+                    /* Material You Sakura Light - Base Mapping */
+                    --md-sys-color-primary: var(--theme-primary);
+                    /* High-emphasis fills and text */
+                    --md-sys-color-on-primary: white;
+                    /* Text/icons on top of primary */
+                    --md-sys-color-primary-container: color-mix(in srgb, var(--theme-primary), white 65%);
+                    /* Less prominent containers (e.g. active tab) */
+                    --md-sys-color-on-primary-container: color-mix(in srgb, var(--theme-primary), black 80%);
+                    /* Text/icons on primary-container */
+
+                    --md-sys-color-secondary: color-mix(in srgb, var(--theme-primary), #605D62 30%);
+                    /* Less prominent accents */
+                    --md-sys-color-on-secondary: white;
+                    /* Text/icons on top of secondary */
+                    --md-sys-color-secondary-container: color-mix(in srgb, var(--theme-primary), white 75%);
+                    /* Secondary element backgrounds */
+                    --md-sys-color-on-secondary-container: color-mix(in srgb, var(--theme-primary), black 80%);
+                    /* Text/icons on secondary-container */
+
+                    /* Background and Surface colors */
+                    --md-sys-color-background: #ffffff;
+                    /* Pure white page */
+                    --md-sys-color-on-background: #201A1D;
+                    /* Global body text */
+                    --md-sys-color-surface: #fdfcfc;
+                    /* Neutral near-white; cards sit lighter than the page wash */
+                    --md-sys-color-on-surface: #201A1D;
+                    /* Text/icons on neutral surfaces */
+
+                    /* Material Design 3 5-Tier Surface Container System */
+                    --md-sys-color-surface-container-lowest: #ffffff;
+                    --md-sys-color-surface-container-low: color-mix(in srgb, #ffffff, var(--theme-primary) 1.5%);
+                    --md-sys-color-surface-container: color-mix(in srgb, #ffffff, var(--theme-primary) 4%);
+                    --md-sys-color-surface-container-high: color-mix(in srgb, #ffffff, var(--theme-primary) 7%);
+                    --md-sys-color-surface-container-highest: color-mix(in srgb, #ffffff, var(--theme-primary) 11%);
+
+                    /* Dynamic contrast calculation */
+                    --md-sys-color-surface-variant: color-mix(in srgb, var(--md-sys-color-surface), var(--theme-primary) 20%);
+                    /* Distinct containers like cards and search bars */
+                    --md-sys-color-on-surface-variant: color-mix(in srgb, var(--theme-primary), black 60%);
+                    /* Lower-emphasis text/icons on surface-variant */
+                    --md-sys-color-outline: color-mix(in srgb, var(--md-sys-color-surface), var(--theme-primary) 40%);
+                    --md-sys-color-outline-variant: color-mix(in srgb, var(--md-sys-color-surface), var(--theme-primary) 18%);
+                    --md-sys-color-tertiary: color-mix(in srgb, var(--theme-primary), #2563eb 40%);
+                    --md-sys-color-tertiary-container: color-mix(in srgb, var(--theme-primary), white 80%);
+                    --md-sys-color-on-tertiary-container: color-mix(in srgb, var(--theme-primary), black 75%);
+
+                    /* Video Player Tokens */
+                    --player-primary: #ff97b5;
+                    --player-on-primary: #000000;
+                    --media-primary-color: var(--player-primary);
+                }
+
+                .dark {
+                    /* === [Theme Master Controls - Dark Mode] === */
+                    --theme-primary: #ff97b5;
+                    /* Primary accent color for dark theme prominence */
+                    --theme-contrast: 10%;
+                    /* Increased contrast for OLED/Dark surfaces */
+
+                    /* Video Player Tokens */
+                    --player-primary: #ff97b5;
+                    --player-on-primary: #000000;
+                    --media-primary-color: var(--player-primary);
+
+                    /* Material You Sakura Dark - Base Mapping */
+                    --md-sys-color-primary: var(--theme-primary);
+                    /* Glowing accents and active states */
+                    --md-sys-color-on-primary: color-mix(in srgb, var(--theme-primary), black 75%);
+                    /* Text/icons on top of primary */
+                    --md-sys-color-primary-container: color-mix(in srgb, var(--theme-primary), black 35%);
+                    /* Subtle accent containers */
+                    --md-sys-color-on-primary-container: color-mix(in srgb, var(--theme-primary), white 65%);
+                    /* Text/icons on primary-container */
+
+                    --md-sys-color-secondary: color-mix(in srgb, var(--theme-primary), white 40%);
+                    /* Tonal secondary accents */
+                    --md-sys-color-on-secondary: color-mix(in srgb, var(--theme-primary), black 80%);
+                    /* Text/icons on top of secondary */
+                    --md-sys-color-secondary-container: color-mix(in srgb, var(--theme-primary), black 55%);
+                    /* Muted secondary backgrounds */
+                    --md-sys-color-on-secondary-container: color-mix(in srgb, var(--theme-primary), white 80%);
+                    /* Text/icons on secondary-container */
+
+                    /* Background and Surface colors */
+                    --md-sys-color-background: black;
+                    /* Deep black for OLED power saving */
+                    --md-sys-color-on-background: #ECE0E3;
+                    /* Primary dark mode text */
+                    --md-sys-color-surface: #141414;
+                    /* Neutral lift so cards read on OLED black */
+                    --md-sys-color-on-surface: #ECE0E3;
+                    /* Text/icons on surfaces */
+
+                    /* Material Design 3 5-Tier Surface Container System (Dark) */
+                    --md-sys-color-surface-container-lowest: oklch(0.06 0.008 350);
+                    --md-sys-color-surface-container-low: oklch(0.13 0.014 350);
+                    --md-sys-color-surface-container: oklch(0.17 0.018 350);
+                    --md-sys-color-surface-container-high: oklch(0.22 0.022 350);
+                    --md-sys-color-surface-container-highest: oklch(0.27 0.026 350);
+
+                    /* Dynamic contrast calculation */
+                    --md-sys-color-surface-variant: color-mix(in srgb, var(--md-sys-color-background), var(--theme-primary) 20%);
+                    /* Glowing card backgrounds and inputs */
+                    --md-sys-color-on-surface-variant: color-mix(in srgb, var(--theme-primary), white 80%);
+                    /* High-readability secondary text */
+                    --md-sys-color-outline: color-mix(in srgb, var(--md-sys-color-background), var(--theme-primary) 50%);
+                    --md-sys-color-outline-variant: color-mix(in srgb, var(--md-sys-color-background), var(--theme-primary) 30%);
+                    --md-sys-color-tertiary: color-mix(in srgb, var(--theme-primary), #60a5fa 40%);
+                    --md-sys-color-tertiary-container: color-mix(in srgb, var(--theme-primary), black 50%);
+                    --md-sys-color-on-tertiary-container: color-mix(in srgb, var(--theme-primary), white 85%);
+                }
+            }
+            .hide-home-intro #home-intro-banner {
+                display: none !important;
+            }
+        </style>
+        <link rel="stylesheet"
+              href="/static/themes/modern/css/ionicons.min.css?v={{ asset_version }}" />
+        <script nonce="{{ csp_nonce }}">
+            if (!/iPad|Tablet/i.test(navigator.userAgent) &&
+                /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent)) {
+                document.documentElement.classList.add("phone-video-layout");
+            }
+        </script>
+        <link rel="stylesheet"
+              href="/static/themes/modern/css/bewly.css?v={{ asset_version }}-layout3" />
+        <script src="/static/themes/modern/js/m3_theme.js?v={{ asset_version }}"></script>
+        <script defer
+                src="/static/themes/modern/js/_helpers.js?v={{ asset_version }}"></script>
+        <script nonce="{{ csp_nonce }}">window.I18N={locale:"{{ locale }}",msgs:{{ i18n_catalog | tojson }}};</script>
+    </head>
+    <body class="min-h-screen bewly-body text-on-background font-sans">
+        {% set cur_path = request.path or '/' %}
+        <!-- BewlyBewly Style Frosted Glass TopBar -->
+        <header class="bewly-topbar">
+            <a href="/"
+               id="bewly-home-logo"
+               title="回到首页"
+               aria-label="回到首页"
+               class="bewly-home-logo w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-primary hover:opacity-85 transition-opacity">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" style="pointer-events: none;">
+                    <path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906l-1.174 1.12zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773H5.333zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373z" />
+                </svg>
+            </a>
+
+            <div id="search_container" class="bewly-search-wrap">
+                <form class="w-full" action="/search" method="get">
+                    <div class="relative flex items-center">
+                        <span class="absolute left-3.5 flex items-center text-on-surface-variant pointer-events-none">
+                            <i class="icon ion-ios-search text-lg"></i>
+                        </span>
+                        <input type="search"
+                               id="searchbox"
+                               autocomplete="off"
+                               autocorrect="off"
+                               autocapitalize="none"
+                               spellcheck="false"
+                               name="q"
+                               placeholder="{{ _('Search for something?') }}"
+                               class="bewly-search-input"
+                               {% if q %}value="{{ q }}"{% endif %} />
+                    </div>
+                </form>
+            </div>
+
+            <div class="bewly-topbar-actions">
+                <a title="消息中心"
+                   href="/messages"
+                   data-drawer-url="/messages?drawer=1"
+                   data-drawer-title="消息中心"
+                   class="bewly-icon-btn bewly-drawer-trigger">
+                    <i class="icon ion-ios-mail text-xl"></i>
+                    <span class="msg-unread-badge hidden absolute bg-primary text-on-primary rounded-full text-center font-bold pointer-events-none"
+                          style="top: -2px; right: -4px; min-width: 16px; height: 16px; line-height: 16px; font-size: 9px; padding: 0 4px;"></span>
+                </a>
+                <a title="屏蔽词" href="/filters" class="bewly-icon-btn">
+                    <i class="icon ion-ios-funnel text-xl"></i>
+                </a>
+                {% if current_user %}
+                    <a title="我的账号：{{ current_user.display_name or current_user.username }}"
+                       href="/account"
+                       class="bewly-icon-btn">
+                        <i class="icon ion-ios-person text-xl"></i>
+                    </a>
+                {% endif %}
+                <a title="{{ _('Preferences') }}" href="/preferences" class="bewly-icon-btn">
+                    <i class="icon ion-ios-cog text-xl"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- BewlyBewly Style Floating Capsule Dock (Right Side + Refresh/Top Action Below) -->
+        <aside class="bewly-dock-wrap" aria-label="Primary Dock">
+            <div class="bewly-dock-content">
+                <div class="bewly-dock-inner">
+                    <a href="/" title="首页推荐" class="bewly-dock-item {{ 'active' if cur_path == '/' else '' }}">
+                        <i class="icon ion-ios-home text-xl"></i>
+                    </a>
+                    <a href="/following" title="我的关注" class="bewly-dock-item {{ 'active' if cur_path.startswith('/following') else '' }}">
+                        <i class="icon ion-ios-people text-xl"></i>
+                    </a>
+                    <a href="/bangumi" title="{{ _('Bangumi') }}" class="bewly-dock-item {{ 'active' if cur_path.startswith('/bangumi') else '' }}">
+                        <i class="icon ion-ios-film text-xl"></i>
+                    </a>
+                    <a href="/favorites" title="我的收藏" class="bewly-dock-item {{ 'active' if cur_path.startswith('/favorites') else '' }}">
+                        <i class="icon ion-ios-star text-xl"></i>
+                    </a>
+                    <a href="/history" title="观看历史" class="bewly-dock-item {{ 'active' if cur_path.startswith('/history') else '' }}">
+                        <i class="icon ion-ios-time text-xl"></i>
+                    </a>
+                </div>
+                <div class="bewly-dock-bottom-actions">
+                    <button type="button"
+                            id="bewly-dock-action"
+                            data-is-home="{{ '1' if cur_path == '/' and tab == 'rcmd' else '0' }}"
+                            data-feed-revision="{{ feed_revision | default(0) }}"
+                            title="{{ '换一换 / 回到顶部' if cur_path == '/' else '回到顶部' }}"
+                            class="bewly-dock-action-btn">
+                        <i class="icon {{ 'ion-ios-refresh' if cur_path == '/' else 'ion-ios-arrow-up' }} text-xl"></i>
+                    </button>
+                    {% if cur_path == '/' and tab == 'rcmd' %}
+                        {% if has_prev_feed %}
+                            <button type="button"
+                               id="bewly-dock-undo"
+                               title="回溯上一批"
+                               class="bewly-dock-action-btn">
+                                <i class="icon ion-ios-undo text-xl"></i>
+                            </button>
+                        {% else %}
+                            <button type="button"
+                                    id="bewly-dock-undo"
+                                    disabled
+                                    title="暂无可回溯的上一批"
+                                    class="bewly-dock-action-btn opacity-40 cursor-not-allowed pointer-events-none">
+                                <i class="icon ion-ios-undo text-xl"></i>
+                            </button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </aside>
+
+        <div class="bewly-main grow flex flex-col">
+            <div id="contents" class="grow">
+                {% block content %}{% endblock %}
+            </div>
+            <footer class="mt-20 pt-10 pb-10 text-sm text-on-surface-variant/80">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+                    <div class="flex flex-col gap-4">
+                        <div class="flex items-center justify-center md:justify-start gap-2">
+                            <i class="icon ion-logo-github text-xl"></i>
+                            {% if site_modified_source_code_url %}
+                                <a href="https://0xacab.org/johnxina/mikuinvidious"
+                                   class="hover:text-primary transition-colors font-medium">{{ _("Original source code") }}</a> /
+                                <a href="{{ site_modified_source_code_url }}"
+                                   class="hover:text-primary transition-colors font-medium">{{ _("Modified source code") }}</a>
+                            {% else %}
+                                <a href="https://0xacab.org/johnxina/mikuinvidious"
+                                   class="hover:text-primary transition-colors font-medium">{{ _("Source code") }}</a>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center justify-center md:justify-start gap-2">
+                            <i class="icon ion-ios-paper text-xl"></i>
+                            <a href="https://apicalshark.github.io/mikuinvidious/"
+                               class="hover:text-primary transition-colors font-medium">{{ _("Documentation") }}</a>
+                        </div>
+                        <div class="flex items-center justify-center md:justify-start gap-2">
+                            <i class="icon ion-ios-link text-xl"></i>
+                            <a href="/convert"
+                               class="hover:text-primary transition-colors font-medium">{{ _("Link converter") }}</a>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <div>
+                            <a href="https://0xacab.org/johnxina/mikuinvidious/-/blob/no-masters/LICENSE"
+                               class="hover:text-primary transition-colors font-medium">{{ _("Proudly released under AGPLv3") }}</a>
+                        </div>
+                        <div class="flex items-center justify-center md:justify-start gap-2">
+                            <i class="icon ion-logo-javascript text-xl"></i>
+                            <a rel="jslicense"
+                               href="/licenses"
+                               class="hover:text-primary transition-colors font-medium">{{ _("View JavaScript licenses") }}</a>
+                        </div>
+                        <div class="flex items-center justify-center md:justify-start gap-2">
+                            <i class="icon ion-ios-paper text-xl"></i>
+                            <a href="/privacy"
+                               class="hover:text-primary transition-colors font-medium">{{ _("Privacy policy") }}</a>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <div class="flex items-center justify-center md:justify-start gap-2">
+                            <i class="icon ion-ios-wallet text-xl"></i>
+                            <a href="/video/BV1AtQQB2EQ1"
+                               class="hover:text-primary transition-colors font-medium">{{ _("Donate") }}</a>
+                        </div>
+                        <div class="flex items-center justify-center md:justify-start gap-2">
+                            <i class="icon ion-ios-git-commit text-xl"></i>
+                            {% if commit_url and git_commit %}
+                                <a href="{{ commit_url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="hover:text-primary transition-colors font-medium"
+                                   title="Commit: {{ git_commit }}">{{ app_version }}</a>
+                            {% else %}
+                                <span class="font-medium">{{ app_version }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+        <script defer src="/static/themes/modern/js/themes.js?v={{ asset_version }}"></script>
+        <script defer src="/static/themes/modern/js/account_actions.js?v={{ asset_version }}-nv5"></script>
+        <script defer src="/notify-api/notify-ui.js?v=4"></script>
+        <script defer src="/static/themes/modern/js/notify_bili.js?v=4"></script>
+        {% block lowerbody %}{% endblock %}
+    </body>
+</html>

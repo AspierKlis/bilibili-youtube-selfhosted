@@ -1,0 +1,129 @@
+{% extends "themes/modern/base.html" %}
+{% block head %}
+    <title>{{ '注册家庭账号' if mode == 'register' else '登录验证' }} - MikuInvidious</title>
+    <meta name="referrer" content="never" />
+{% endblock %}
+{% block content %}
+    <div class="min-h-[60vh] flex items-center justify-center px-4 py-6">
+        <div class="w-full max-w-md bg-surface-container-low rounded-3xl p-8 shadow-lg ring-1 ring-surface-variant/20">
+            <div class="flex flex-col items-center text-center mb-5">
+                <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-3">
+                    <i class="icon {{ 'ion-ios-person-add' if mode == 'register' else 'ion-ios-lock' }} text-3xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-on-surface">
+                    {{ '注册家庭账号' if mode == 'register' else '账号登录' }}
+                </h1>
+                <p class="text-xs text-on-surface-variant mt-1">
+                    每位家庭成员拥有独立的观看历史、推荐偏好与记忆，互不干扰
+                </p>
+            </div>
+
+            <div class="flex justify-center mb-6">
+                <div class="bewly-tabs-pill">
+                    <a href="/login?next={{ next_url|urlencode }}"
+                       class="bewly-tab-btn {{ 'active' if mode != 'register' else '' }}">
+                        登录
+                    </a>
+                    <a href="/register?next={{ next_url|urlencode }}"
+                       class="bewly-tab-btn {{ 'active' if mode == 'register' else '' }}">
+                        注册账号
+                    </a>
+                </div>
+            </div>
+
+            {% if error %}
+                <div class="mb-4 px-4 py-3 rounded-xl bg-red-500/10 text-red-500 text-sm text-center font-medium">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            {% if mode == 'register' %}
+                <form method="post" action="/register" class="space-y-4">
+                    <input type="hidden" name="next" value="{{ next_url }}" />
+
+                    <div>
+                        <label for="reg_username" class="block text-sm font-medium text-on-surface-variant mb-1.5">用户名</label>
+                        <input id="reg_username"
+                               name="username"
+                               type="text"
+                               required
+                               maxlength="24"
+                               autofocus
+                               autocomplete="username"
+                               value="{{ prefill_user or '' }}"
+                               placeholder="例如：爸爸、妈妈、小明"
+                               class="w-full px-4 py-3 rounded-xl bg-surface-container-high text-on-surface outline-none ring-1 ring-surface-variant/30 focus:ring-2 focus:ring-primary transition-all" />
+                    </div>
+
+                    <div>
+                        <label for="reg_password" class="block text-sm font-medium text-on-surface-variant mb-1.5">密码</label>
+                        <input id="reg_password"
+                               name="password"
+                               type="password"
+                               required
+                               autocomplete="new-password"
+                               placeholder="设置登录密码"
+                               class="w-full px-4 py-3 rounded-xl bg-surface-container-high text-on-surface outline-none ring-1 ring-surface-variant/30 focus:ring-2 focus:ring-primary transition-all" />
+                    </div>
+
+                    <div>
+                        <label for="reg_invite" class="block text-sm font-medium text-on-surface-variant mb-1.5">邀请码 / 访问密码</label>
+                        <input id="reg_invite"
+                               name="invite"
+                               type="password"
+                               required
+                               autocomplete="off"
+                               placeholder="请输入站点访问密码"
+                               class="w-full px-4 py-3 rounded-xl bg-surface-container-high text-on-surface outline-none ring-1 ring-surface-variant/30 focus:ring-2 focus:ring-primary transition-all" />
+                    </div>
+
+                    <button type="submit"
+                            class="w-full md3-button md3-button-filled rounded-xl! py-3 text-base font-semibold">
+                        注册并登录
+                    </button>
+                </form>
+            {% else %}
+                <form method="post" action="/login" class="space-y-4">
+                    <input type="hidden" name="next" value="{{ next_url }}" />
+
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-on-surface-variant mb-1.5">用户名</label>
+                        <input id="username"
+                               name="username"
+                               type="text"
+                               autocomplete="username"
+                               value="{{ prefill_user or '' }}"
+                               placeholder="请输入用户名"
+                               class="w-full px-4 py-3 rounded-xl bg-surface-container-high text-on-surface outline-none ring-1 ring-surface-variant/30 focus:ring-2 focus:ring-primary transition-all" />
+                    </div>
+
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-on-surface-variant mb-1.5">密码</label>
+                        <input id="password"
+                               name="password"
+                               type="password"
+                               required
+                               autofocus
+                               autocomplete="current-password"
+                               placeholder="请输入密码"
+                               class="w-full px-4 py-3 rounded-xl bg-surface-container-high text-on-surface outline-none ring-1 ring-surface-variant/30 focus:ring-2 focus:ring-primary transition-all" />
+                    </div>
+
+                    <label class="flex items-center gap-2.5 text-sm text-on-surface-variant cursor-pointer select-none">
+                        <input type="checkbox"
+                               name="remember"
+                               value="1"
+                               checked
+                               class="w-4 h-4 rounded accent-primary" />
+                        <span>记住登录状态（31 天免重复输入）</span>
+                    </label>
+
+                    <button type="submit"
+                            class="w-full md3-button md3-button-filled rounded-xl! py-3 text-base font-semibold">
+                        进入
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

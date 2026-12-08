@@ -1,0 +1,1077 @@
+/* BewlyBewly 1:1 Design System & Layout Adaptation */
+
+:root {
+  --bew-page-max-width: 2280px;
+  --bew-radius: 12px;
+  --bew-radius-half: 6px;
+  --bew-top-bar-height: 64px;
+
+  --bew-filter-glass-1: blur(20px) saturate(110%);
+  --bew-filter-glass-2: blur(26px) saturate(115%);
+
+  --bew-shadow-1: 0 2px 8px rgb(0 0 0 / 0.06);
+  --bew-shadow-2: 0 8px 24px rgb(0 0 0 / 0.1);
+  --bew-shadow-3: 0 16px 40px rgb(0 0 0 / 0.14);
+  --bew-shadow-edge-glow-1: none;
+
+  --bew-theme-color: var(--theme-primary, hsl(195 100% 42%));
+  --bew-theme-color-10: color-mix(in srgb, var(--bew-theme-color), transparent 90%);
+  --bew-theme-color-20: color-mix(in srgb, var(--bew-theme-color), transparent 80%);
+  --bew-theme-color-60: color-mix(in srgb, var(--bew-theme-color), transparent 40%);
+  --bew-theme-color-80: color-mix(in srgb, var(--bew-theme-color), transparent 20%);
+
+  --bew-text-1: hsl(217 19% 10%);
+  --bew-text-2: hsl(215 19% 24% / 80%);
+  --bew-text-3: hsl(215 19% 28% / 60%);
+  --bew-text-auto: #ffffff;
+
+  --bew-bg: #eef2f9;
+  --bew-homepage-bg: #eef2f9;
+  --bew-topbar-bg: rgba(245, 248, 255, 0.62);
+  --bew-content-opacity: 0.64;
+  --bew-content: rgba(255, 255, 255, 0.64);
+  --bew-content-alt: rgba(244, 247, 254, 0.72);
+  --bew-content-solid: #ffffff;
+  --bew-elevated: rgba(255, 255, 255, 0.72);
+  --bew-elevated-solid: #ffffff;
+
+  --bew-fill-1: rgb(131 131 145 / 15%);
+  --bew-fill-2: rgb(131 131 145 / 26%);
+  --bew-fill-3: rgb(131 131 145 / 40%);
+  --bew-fill-alt: rgb(255 255 255 / 55%);
+  --bew-border-color: rgb(131 131 145 / 18%);
+}
+
+:root.dark {
+  --bew-shadow-1: 0 2px 10px rgb(0 0 0 / 0.22);
+  --bew-shadow-2: 0 8px 24px rgb(0 0 0 / 0.30);
+  --bew-shadow-3: 0 16px 36px rgb(0 0 0 / 0.38);
+  --bew-shadow-edge-glow-1: none;
+
+  --bew-text-1: hsl(215 19% 96%);
+  --bew-text-2: hsl(215 16% 84% / 82%);
+  --bew-text-3: hsl(215 14% 72% / 62%);
+  --bew-text-auto: #000000;
+
+  --bew-bg: #111111;
+  --bew-homepage-bg: #111111;
+  --bew-topbar-bg: rgba(24, 24, 26, 0.72);
+  --bew-content: rgba(28, 28, 30, 0.76);
+  --bew-content-alt: rgba(34, 34, 36, 0.76);
+  --bew-content-solid: #1c1c1e;
+  --bew-elevated: rgba(40, 40, 42, 0.78);
+  --bew-elevated-solid: #2c2c2e;
+
+  --bew-fill-1: rgba(255, 255, 255, 0.05);
+  --bew-fill-2: rgba(255, 255, 255, 0.09);
+  --bew-fill-3: rgba(255, 255, 255, 0.14);
+  --bew-fill-alt: var(--bew-fill-1);
+  --bew-border-color: rgba(255, 255, 255, 0.08);
+}
+
+body.bewly-body {
+  background-color: var(--bew-homepage-bg) !important;
+  color: var(--bew-text-1);
+}
+
+/* TopBar (1:1 BewlyBewly TopBar.vue) */
+.bewly-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: var(--bew-top-bar-height);
+  min-height: calc(var(--bew-top-bar-height) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 1.5rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--bew-topbar-bg);
+  backdrop-filter: var(--bew-filter-glass-1);
+  -webkit-backdrop-filter: var(--bew-filter-glass-1);
+  border-bottom: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.bewly-topbar > * {
+  pointer-events: auto;
+}
+
+.bewly-home-logo {
+  position: relative;
+  z-index: 2;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bewly-search-wrap {
+  flex: 1 1 0%;
+  min-width: 0;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.bewly-search-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 1.25rem 0 2.75rem;
+  border-radius: 9999px;
+  background: var(--bew-elevated);
+  backdrop-filter: var(--bew-filter-glass-1);
+  -webkit-backdrop-filter: var(--bew-filter-glass-1);
+  border: none;
+  box-shadow: var(--bew-shadow-1);
+  color: var(--bew-text-1);
+  font-size: 0.9rem;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.bewly-search-input:focus {
+  outline: none;
+  background: var(--bew-elevated-solid);
+  border-color: var(--bew-theme-color);
+  box-shadow: var(--bew-shadow-2), 0 0 0 2px var(--bew-theme-color-20);
+}
+
+.bewly-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.bewly-icon-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bew-text-1);
+  background: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  cursor: pointer;
+}
+
+.bewly-icon-btn:hover {
+  background: var(--bew-fill-2);
+  color: var(--bew-text-1);
+}
+
+.bewly-icon-btn:active {
+  transform: scale(0.92);
+}
+
+@media (max-width: 639px) {
+  .bewly-topbar-actions .bewly-mobile-hide {
+    display: none !important;
+  }
+}
+
+/* Floating Dock (Desktop/iPad Right, Mobile Bottom) */
+@keyframes bewlyDockInRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes bewlyCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bewlyDrawerSlideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes bewlyBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bewlySpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bewly-spin {
+  animation: bewlySpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bewly-dock-wrap {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  padding-right: 12px;
+}
+
+.bewly-dock-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: bewlyDockInRight 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bewly-dock-inner {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 9999px;
+  background: var(--bew-content-alt);
+  backdrop-filter: var(--bew-filter-glass-1);
+  -webkit-backdrop-filter: var(--bew-filter-glass-1);
+  border: none;
+  box-shadow: var(--bew-shadow-2);
+}
+
+.bewly-dock-bottom-actions {
+  pointer-events: auto;
+  position: absolute;
+  bottom: -10px;
+  transform: translateY(100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bewly-dock-action-btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  color: var(--bew-text-1);
+  background: var(--bew-elevated);
+  backdrop-filter: var(--bew-filter-glass-1);
+  -webkit-backdrop-filter: var(--bew-filter-glass-1);
+  border: none;
+  box-shadow: var(--bew-shadow-2);
+  transition:
+    transform 300ms cubic-bezier(0.34, 2, 0.6, 1),
+    background-color 220ms ease,
+    color 220ms ease,
+    box-shadow 300ms ease;
+  cursor: pointer;
+}
+
+.bewly-dock-action-btn:hover {
+  transform: scale(1.12);
+  background: var(--bew-theme-color);
+  color: #ffffff;
+  box-shadow: 0 4px 20px var(--bew-theme-color-60);
+}
+
+.bewly-dock-action-btn:active {
+  transform: scale(0.9);
+}
+
+.bewly-dock-item {
+  flex-shrink: 0;
+  position: relative;
+  width: 42px;
+  height: 42px;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bew-text-1);
+  background: var(--bew-fill-alt);
+  box-shadow: var(--bew-shadow-edge-glow-1), var(--bew-shadow-1);
+  transition:
+    transform 300ms cubic-bezier(0.34, 2, 0.6, 1),
+    background-color 220ms ease,
+    color 220ms ease,
+    box-shadow 300ms ease;
+  cursor: pointer;
+}
+
+.bewly-dock-item:hover {
+  transform: scale(1.12);
+  background: var(--bew-fill-2);
+  box-shadow:
+    var(--bew-shadow-edge-glow-1),
+    0 0 0 2px var(--bew-fill-2),
+    var(--bew-shadow-2);
+}
+
+.bewly-dock-item:active {
+  transform: scale(0.9);
+}
+
+.bewly-dock-item.active {
+  background: var(--bew-theme-color) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 30px var(--bew-theme-color-60);
+}
+
+:root.dark .bewly-dock-item.active {
+  background: #ffffff !important;
+  color: #000000 !important;
+  box-shadow: 0 4px 30px 4px rgba(255, 255, 255, 0.55);
+}
+
+.bewly-dock-divider {
+  height: 2px;
+  margin: 2px 10px;
+  border-radius: 9999px;
+  background: var(--bew-border-color);
+}
+
+@media (min-width: 768px) and (max-height: 600px) {
+  .bewly-dock-inner {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .bewly-dock-item,
+  .bewly-dock-action-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .bewly-dock-bottom-actions {
+    position: static;
+    transform: none;
+    margin-top: 6px;
+  }
+}
+
+/* Main Content Offset for TopBar + Right Dock */
+.bewly-main {
+  padding-top: 84px;
+  padding-top: calc(var(--bew-top-bar-height) + env(safe-area-inset-top, 0px) + 20px);
+  padding-left: 24px;
+  padding-right: 84px;
+  padding-bottom: 40px;
+  max-width: var(--bew-page-max-width);
+  margin: 0 auto;
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .bewly-dock-wrap {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    justify-content: center;
+    padding-right: 0;
+  }
+
+  .bewly-dock-content {
+    flex-direction: row;
+  }
+
+  .bewly-dock-inner {
+    flex-direction: row;
+    gap: 6px;
+    padding: 6px 10px;
+    max-width: calc(100vw - 116px);
+    overflow-x: auto;
+  }
+
+  .bewly-dock-bottom-actions {
+    position: static;
+    transform: none;
+    flex-direction: row;
+    gap: 6px;
+    margin-left: 8px;
+  }
+
+  .bewly-dock-action-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .bewly-dock-item {
+    width: 38px;
+    height: 38px;
+  }
+
+  .bewly-dock-divider {
+    width: 2px;
+    height: auto;
+    margin: 6px 2px;
+  }
+
+  .bewly-main {
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-bottom: 84px;
+  }
+
+  .bewly-topbar {
+    padding: env(safe-area-inset-top, 0px) 0.75rem 0;
+    gap: 0.5rem;
+  }
+
+  .bewly-search-input {
+    font-size: 16px;
+  }
+}
+
+/* Home Sticky Capsule Tabs */
+.bewly-home-header {
+  position: sticky;
+  top: calc(var(--bew-top-bar-height) + 10px);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.bewly-tabs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  height: 40px;
+  border-radius: 9999px;
+  background: var(--bew-elevated);
+  backdrop-filter: var(--bew-filter-glass-1);
+  -webkit-backdrop-filter: var(--bew-filter-glass-1);
+  border: none;
+  box-shadow: var(--bew-shadow-1);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.bewly-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--bew-text-2);
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bewly-tab-btn:hover {
+  background: var(--bew-fill-2);
+  color: var(--bew-text-1);
+}
+
+.bewly-tab-btn.active {
+  background: var(--bew-text-1);
+  color: var(--bew-text-auto);
+}
+
+/* Home Adaptive Grid */
+.bewly-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+.bewly-mobile-grid-setting {
+  display: none;
+}
+
+html.phone-video-layout .bewly-mobile-grid-setting {
+  display: flex;
+}
+
+html.phone-video-layout #home-video-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html.phone-video-layout #home-video-grid.two-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 560px) {
+  .bewly-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .bewly-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .bewly-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1500px) {
+  .bewly-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1850px) {
+  .bewly-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Bewly VideoCard */
+.bewly-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 260px;
+  border-radius: var(--bew-radius);
+  transition: background-color 0.2s ease-out;
+}
+
+.bewly-card:hover {
+  background: var(--bew-fill-2);
+  box-shadow: 0 0 0 8px var(--bew-fill-2);
+}
+
+.bewly-card.fb-menu-open {
+  content-visibility: visible !important;
+  contain: none !important;
+  position: relative;
+  z-index: 52;
+  overflow: visible;
+}
+
+.bewly-card-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--bew-radius);
+  overflow: hidden;
+  background: var(--bew-fill-1);
+}
+
+.bewly-card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.bewly-card:hover .bewly-card-cover img {
+  transform: scale(1.03);
+}
+
+.bewly-card-duration {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: none;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: opacity 0.25s ease;
+}
+
+.bewly-card:hover .bewly-card-duration {
+  opacity: 0;
+}
+
+.bewly-card-quick-fav {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 68%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.bewly-card:hover .bewly-card-quick-fav {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.bewly-card-quick-fav:hover {
+  background: var(--bew-theme-color);
+}
+
+/* Bewly Content Surface Card (solid, no frosted glass on content) */
+.bewly-surface {
+  background: var(--bew-content-solid);
+  border: none;
+  border-radius: var(--bew-radius);
+  box-shadow: var(--bew-shadow-1);
+}
+
+/* Video Page: iPad 4:3 (768px+) keeps Side-by-Side Split Layout with Scaled Video */
+.bewly-video-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.bewly-video-main,
+.bewly-video-side {
+  min-width: 0;
+}
+
+.bewly-related-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.bewly-related-item {
+  display: flex;
+  flex-direction: row;
+  gap: 0.75rem;
+  border-radius: var(--bew-radius);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bewly-related-item:hover {
+  background: var(--bew-fill-2);
+  box-shadow: 0 0 0 6px var(--bew-fill-2);
+}
+
+.bewly-related-item:hover .bewly-related-thumb img {
+  transform: scale(1.04);
+}
+
+.bewly-related-item:hover .bewly-card-duration {
+  opacity: 0;
+}
+
+.bewly-related-thumb {
+  width: 124px;
+  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
+  border-radius: var(--bew-radius);
+  overflow: hidden;
+  position: relative;
+  background: var(--bew-fill-1);
+}
+
+.bewly-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: var(--bew-fill-1);
+  border: 1px solid var(--bew-border-color);
+  color: var(--bew-text-1);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.2s ease, transform 0.16s ease;
+  cursor: pointer;
+}
+
+.bewly-pill-btn:hover {
+  background: var(--bew-fill-2);
+}
+
+.bewly-pill-btn:active {
+  transform: scale(0.95);
+}
+
+.bewly-pill-btn-primary {
+  background: var(--bew-text-1);
+  color: var(--bew-text-auto);
+  border-color: transparent;
+}
+
+.bewly-pill-btn-primary:hover {
+  opacity: 0.88;
+  background: var(--bew-text-1);
+}
+
+.bewly-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--bew-radius);
+  background: var(--bew-fill-1);
+  color: var(--bew-text-2);
+  font-size: 12px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bewly-tag:hover {
+  background: var(--bew-fill-2);
+  color: var(--bew-text-1);
+}
+
+/* 4:3 iPad & Tablet (768px ~ 1279px): Keep right recommendation column, shrink video slightly */
+@media (min-width: 768px) {
+  .bewly-video-layout {
+    grid-template-columns: minmax(0, 1fr) 295px;
+    gap: 1rem;
+  }
+
+  .bewly-related-thumb {
+    width: 108px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bewly-video-layout {
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 1.25rem;
+  }
+
+  .bewly-related-thumb {
+    width: 124px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .bewly-video-layout {
+    grid-template-columns: minmax(0, 1fr) 370px;
+    gap: 1.5rem;
+  }
+
+  .bewly-related-thumb {
+    width: 144px;
+  }
+}
+
+/* Drawer Mode (IframeDrawer) */
+.bewly-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgb(0 0 0 / 55%);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: flex-end;
+  animation: bewlyBackdropIn 0.22s ease both;
+}
+
+.bewly-drawer-panel {
+  width: min(100vw, 1400px);
+  height: 100%;
+  background: var(--bew-bg);
+  border-left: 1px solid var(--bew-border-color);
+  box-shadow: var(--bew-shadow-3);
+  display: flex;
+  flex-direction: column;
+  animation: bewlyDrawerSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (min-width: 1024px) {
+  .bewly-drawer-panel {
+    width: min(76vw, 1400px);
+  }
+}
+
+html.bewly-in-drawer .bewly-topbar,
+html.bewly-in-drawer .bewly-dock-wrap {
+  display: none !important;
+}
+
+html.bewly-in-drawer .bewly-main {
+  padding-top: 16px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* Recommendation reason tag & discreet feedback menu */
+.bewly-reco-tag {
+  padding: 0;
+  border-radius: 0;
+  font-size: 11.5px;
+  background: transparent;
+  color: var(--bew-text-3);
+  cursor: default;
+  text-align: left;
+}
+
+.bewly-card-fb-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bew-text-3);
+  background: transparent;
+  opacity: 0.45;
+  transition: opacity 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  cursor: pointer;
+}
+
+.bewly-card:hover .bewly-card-fb-btn,
+.bewly-card.fb-menu-open .bewly-card-fb-btn,
+.bewly-card-fb-btn:focus-visible {
+  opacity: 1;
+}
+
+.bewly-card-fb-btn:hover {
+  background: var(--bew-fill-2);
+  color: var(--bew-text-1);
+}
+
+.bewly-card-fb-menu {
+  position: absolute;
+  right: 0;
+  top: 28px;
+  z-index: 70;
+  min-width: 156px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--bew-elevated);
+  backdrop-filter: var(--bew-filter-glass-2);
+  -webkit-backdrop-filter: var(--bew-filter-glass-2);
+  border: none;
+  box-shadow: var(--bew-shadow-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bewly-card-fb-menu.fb-menu-up {
+  top: auto;
+  bottom: 28px;
+}
+
+.bewly-card-fb-menu.hidden {
+  display: none;
+}
+
+.bewly-card-fb-item {
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--bew-text-1);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.bewly-card-fb-item:hover {
+  background: var(--bew-fill-2);
+}
+
+.bewly-reco-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  background: var(--bew-elevated-solid);
+  border: 1px solid var(--bew-border-color);
+  box-shadow: var(--bew-shadow-2);
+  color: var(--bew-text-1);
+  font-size: 13px;
+}
+
+.bewly-reco-toast-undo {
+  color: var(--bew-theme-color);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* In-page Comment Image Lightbox */
+.miku-img-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.miku-img-lightbox-img {
+  max-width: 100%;
+  max-height: 88dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  touch-action: pinch-zoom;
+}
+
+.miku-img-lightbox-close {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 121;
+}
+
+/* Targeted fallback for older Chromium/Android WebView (e.g. iFlytek tablet) without Popover API */
+@supports not selector(:popover-open) {
+  [popover] {
+    display: none !important;
+  }
+  [popover].miku-popover-open {
+    display: block !important;
+    position: fixed;
+    top: 64px;
+    right: 16px;
+    z-index: 95;
+  }
+  .bewly-topbar {
+    height: 64px;
+    background: var(--bew-homepage-bg);
+    border-bottom: 1px solid var(--bew-border-color);
+  }
+  .bewly-home-header {
+    position: relative;
+    top: auto;
+  }
+}
+
+@supports not (color: color-mix(in oklab, red, blue)) {
+  :root {
+    --bew-theme-color-10: rgba(0, 161, 214, 0.12);
+    --bew-theme-color-20: rgba(0, 161, 214, 0.22);
+    --bew-theme-color-60: rgba(0, 161, 214, 0.6);
+    --bew-theme-color-80: rgba(0, 161, 214, 0.8);
+  }
+  .bewly-topbar {
+    background: var(--bew-homepage-bg);
+  }
+}
+
+/* Android tablet / WebView (e.g. iFlytek Q30) 60fps scroll mode — zero effect on iOS/iPad/desktop */
+html.miku-android-lite {
+  --bew-filter-glass-1: none;
+  --bew-filter-glass-2: none;
+  --bew-shadow-edge-glow-1: none;
+  --bew-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --bew-shadow-2: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+html.miku-android-lite *,
+html.miku-android-lite *::before,
+html.miku-android-lite *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.miku-android-lite .bewly-topbar,
+html.miku-android-lite .bewly-dock-wrap {
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+html.miku-android-lite .bewly-topbar {
+  background: var(--bew-homepage-bg);
+  border-bottom: 1px solid var(--bew-border-color);
+}
+
+html.miku-android-lite .bewly-home-header {
+  position: relative;
+  top: auto;
+}
+
+html.miku-android-lite .bewly-search-input,
+html.miku-android-lite .bewly-dock-inner,
+html.miku-android-lite .bewly-dock-action-btn,
+html.miku-android-lite .bewly-tabs-pill {
+  background: var(--bew-elevated-solid) !important;
+  box-shadow: var(--bew-shadow-1) !important;
+}
+
+html.miku-android-lite .bewly-card {
+  content-visibility: visible !important;
+  contain-intrinsic-size: auto !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+html.miku-android-lite .bewly-card:hover {
+  background: transparent;
+  box-shadow: none;
+}
+
+html.miku-android-lite .bewly-card-cover img {
+  transition: none !important;
+}
+
+html.miku-android-lite .bewly-drawer-backdrop,
+html.miku-android-lite .miku-img-lightbox {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

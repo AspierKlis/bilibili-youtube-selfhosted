@@ -1,0 +1,114 @@
+{% extends "themes/modern/base.html" %}
+{% block head %}
+    <title>{{ _("Bangumi index") }} - MikuInvidious</title>
+{% endblock %}
+{% block content %}
+    <div class="mb-8 space-y-6">
+        <!-- Channel Tabs -->
+        <div class="flex flex-wrap gap-2 items-center">
+            {% for t_key, t_val in [('anime', _('Anime')), ('guochuang', _('Chinese Original')), ('movie', _('Movies')), ('tv', _('TV Series')), ('variety', _('Variety')), ('documentary', _('Documentary'))] %}
+                <a href="/bangumi?type={{ t_key }}"
+                   class="md3-button rounded-full! {{ 'md3-button-filled' if current_type == t_key else 'md3-button-tonal' }}">
+                    {{ t_val }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <!-- Filters Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 p-4 bg-surface-container rounded-3xl">
+            {% for f in filter_meta %}
+                <div class="flex flex-col gap-1.5 relative">
+                    <label class="px-2 text-[11px] font-black uppercase tracking-widest text-on-surface-variant/40">{{ f['title'] }}</label>
+                    <select data-key="{{ f['key'] }}"
+                            class="bangumi-filter w-full bg-surface-variant/30 dark:bg-black/40 hover:bg-surface-variant/50 rounded-xl text-xs font-bold text-on-surface dark:text-white py-2.5 px-3 transition-colors cursor-pointer outline-hidden focus:ring-2 focus:ring-primary/40 appearance-none">
+                        {% for opt in f['list'] %}
+                            <option value="{{ opt['value'] }}"
+                                    {{ 'selected' if current_filters[f['key']]|string == opt['value']|string }}
+                                    class="bg-surface dark:bg-[#1d1d1d] text-on-surface dark:text-white">
+                                {{ opt['name'] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="absolute bottom-3 right-3 pointer-events-none text-on-surface-variant/40">
+                        <i class="icon ion-ios-arrow-down text-sm"></i>
+                    </div>
+                </div>
+            {% endfor %}
+
+            <!-- Sort Filter -->
+            <div class="flex flex-col gap-1.5 relative">
+                <label class="px-2 text-[11px] font-black uppercase tracking-widest text-on-surface-variant/40">{{ _("Sort") }}</label>
+                <select data-key="order"
+                        class="bangumi-filter w-full bg-surface-variant/30 dark:bg-black/40 hover:bg-surface-variant/50 rounded-xl text-xs font-bold text-on-surface dark:text-white py-2.5 px-3 transition-colors cursor-pointer outline-hidden focus:ring-2 focus:ring-primary/40 appearance-none">
+                    {% for o in order_meta %}
+                        <option value="{{ o['key'] }}"
+                                {{ 'selected' if current_order == o['key'] }}
+                                class="bg-surface dark:bg-[#1d1d1d] text-on-surface dark:text-white">
+                            {{ o['title'] }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="absolute bottom-3 right-3 pointer-events-none text-on-surface-variant/40">
+                    <i class="icon ion-ios-arrow-down text-sm"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Grid -->
+    <div class="bangumi-grid">
+        {% for b in bangumi_list %}
+            <div class="compact-card flex flex-col overflow-hidden">
+                <!-- Thumbnail -->
+                <a href="/bangumi/view/{{ b['season_id'] }}"
+                   class="relative block aspect-[3/4.2] overflow-hidden">
+                    <img loading="lazy"
+                         class="w-full h-full object-cover"
+                         src="{{ b['cover']|pic }}"
+                         alt="{{ b['title'] }}" />
+                    <div class="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity">
+                    </div>
+                    <p class="absolute bottom-1.5 right-1.5 bg-black/60 backdrop-blur-md text-white text-[10px] px-1.5 py-0.5 rounded font-black">
+                        {{ b['order'] }}
+                    </p>
+                </a>
+                <!-- Info -->
+                <div class="p-3 flex flex-col grow">
+                    <a href="/bangumi/view/{{ b['season_id'] }}" class="block mb-1.5">
+                        <p dir="auto"
+                           class="font-bold text-xs text-on-surface line-clamp-2 leading-tight hover:text-primary transition-colors">
+                            {{ b['title'] }}
+                        </p>
+                    </a>
+                    <div class="mt-auto flex justify-between items-center text-[10px] font-bold">
+                        <div class="flex items-center gap-0.5 text-primary">
+                            <i class="icon ion-ios-star text-[10px]"></i>
+                            <span>{{ b['score'] or '?.?' }}</span>
+                        </div>
+                        <span class="text-on-surface-variant/40">{{ b['index_show'] }}</span>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-10 flex items-center justify-center gap-4">
+        {% if page > 1 %}
+            <button data-key="page"
+                    data-value="{{ page - 1 }}"
+                    class="bangumi-page md3-button rounded-xl! md3-button-tonal">
+                <i class="icon ion-ios-arrow-back"></i> {{ _("Previous page") }}
+            </button>
+        {% endif %}
+        {% if has_next %}
+            <button data-key="page"
+                    data-value="{{ page + 1 }}"
+                    class="bangumi-page md3-button rounded-xl! md3-button-filled">
+                {{ _("Next page") }} <i class="icon ion-ios-arrow-forward"></i>
+            </button>
+        {% endif %}
+    </div>
+
+    <script defer src="/static/themes/modern/js/bangumi.js?v={{ asset_version }}"></script>
+{% endblock %}
