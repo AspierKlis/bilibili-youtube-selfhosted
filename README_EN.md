@@ -2,7 +2,7 @@
 
 English | [简体中文](README.md)
 
-This repository is a **self-hosted, privacy-first web frontend suite for both Bilibili and YouTube**, built for home NAS and private server deployments. Extending multiple open-source media frontends, it introduces a **fully local, algorithmically unified personalized recommendation engine (UAC-MMR)**—zero cloud recommendation APIs, strict per-account `SQLite (WAL)` isolation, and consistent ranking behavior across both platforms.
+This repository provides **two completely independent, self-hosted Docker Compose stacks for Bilibili and YouTube**, designed for home NAS and private server deployments. Each stack has its own backend, reverse proxy, data volumes, and ports with zero runtime coupling—you can deploy **either stack standalone** or run **both side by side** on the same host. Both frontends share the same **fully local, algorithmically unified personalized recommendation engine (UAC-MMR)** with strict per-account `SQLite (WAL)` isolation.
 
 ---
 
@@ -111,15 +111,26 @@ Before starting the containers, edit `mikuinvidious/compose.yml` and `invidious/
 - If an outbound proxy is required, set `HTTP_PROXY` / `HTTPS_PROXY` and `PROXY_HOST` / `PROXY_PORT` (defaults to direct connection when unset);
 - To enable semantic embeddings, point `OLLAMA_URL` / `OLLAMA_EMBED_URL` to an active Ollama instance with `qwen3-embedding:0.6b` pulled.
 
-### 2. Launch Stacks
+### 2. Launch Either Stack Independently (or Both Side by Side)
+
+> This repository contains **two separate, complete Docker Compose stacks**, not a single monolithic container or compose file.
+
+#### Stack A: Bilibili (`mikuinvidious/` — 4 containers: `app`, `vw`, `caddy`, `redis`)
+- Default exposed port: `8089` (Caddy)
+- Persistent data: `./mikuinvidious/data` and named volumes `img_cache`, `caddy_data`
 
 ```bash
-# Start Bilibili stack
 cd mikuinvidious
 docker compose up -d --build
+```
 
-# Start YouTube stack
-cd ../invidious
+#### Stack B: YouTube (`invidious/` — 8 containers: `invidious-db`, `companion`, `invidious`, `materialious`, `stream-cache`, `vw`, `reco`, `nginx`)
+- Default exposed ports: `3000` (Nginx main entry), `8092`
+- Persistent data: `./invidious/data` and `./invidious/reco_data`
+- Note: The `vw` service in `invidious/docker-compose.yml` builds from `../mikuinvidious/vw_service`, so cloning the repository allows running the YouTube stack completely independently without starting the Bilibili containers.
+
+```bash
+cd invidious
 docker compose up -d --build
 ```
 

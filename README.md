@@ -2,7 +2,7 @@
 
 [English](README_EN.md) | 简体中文
 
-这是一个面向家庭 NAS / 私有服务器场景的 **Bilibili 与 YouTube 双平台自托管网页端合集**。它在多款开源前端项目的基础上进行了深度二次开发，并为其构建了一套**完全基于本地算力、双平台算法完全统一的智能推荐引擎（UAC-MMR）**——不依赖任何云端推荐 API，所有观看历史、语义向量、反馈信号与首页状态均在本地完成闭环计算与多账号严格隔离。
+这是一个面向家庭 NAS / 私有服务器场景的 **Bilibili 与 YouTube 双平台自托管网页端合集（包含两套完全独立的 Docker Compose 服务栈）**。两套服务各自拥有独立的后端、反代网关、数据卷与端口，互不强依赖——你可以按需**只部署 Bilibili 端**或**只部署 YouTube 端**，也可以在同一台宿主机上同时运行两套。两套前端均在开源项目基础上进行了深度二次开发，并共享同一套**完全基于本地算力的统一智能推荐引擎（UAC-MMR）**。
 
 ---
 
@@ -111,15 +111,26 @@
 - 如需通过代理访问外网，在环境中配置 `HTTP_PROXY` / `HTTPS_PROXY` 以及 `PROXY_HOST` / `PROXY_PORT`（默认直连，无需代理可留空）；
 - 如需启用语义向量检索，请确保 `OLLAMA_URL` / `OLLAMA_EMBED_URL` 指向运行中的 Ollama 实例并已拉取 `qwen3-embedding:0.6b`。
 
-### 2. 启动服务
+### 2. 分别部署两套独立 Docker 栈（可按需单选其一，或同时运行）
+
+> 本仓库不是单个合并容器，而是 **两套完全独立的 Docker Compose 服务栈**（端口、网络与持久化数据彼此隔离）。
+
+#### 方案 A：仅部署 Bilibili 端（`mikuinvidious/`，4 个容器：`app`、`vw`、`caddy`、`redis`）
+- 默认对外端口：`8089`（Caddy 反代）
+- 数据持久化：`./mikuinvidious/data` 与命名卷 `img_cache` / `caddy_data`
 
 ```bash
-# 启动 Bilibili 端
 cd mikuinvidious
 docker compose up -d --build
+```
 
-# 启动 YouTube 端
-cd ../invidious
+#### 方案 B：仅部署 YouTube 端（`invidious/`，8 个容器：`invidious-db`、`companion`、`invidious`、`materialious`、`stream-cache`、`vw`、`reco`、`nginx`）
+- 默认对外端口：`3000`（主站 Nginx 入口）、`8092`
+- 数据持久化：`./invidious/data` 与 `./invidious/reco_data`
+- 注：`invidious/docker-compose.yml` 中的 `vw` 服务直接复用 `../mikuinvidious/vw_service` 作为构建上下文，克隆完整仓库后即可直接独立启动 YouTube 端，无需启动 Bilibili 端容器。
+
+```bash
+cd invidious
 docker compose up -d --build
 ```
 
